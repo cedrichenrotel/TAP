@@ -1,0 +1,36 @@
+# TAP — A shared-world retro text adventure (42 project)
+
+Sujet complet : `en.subject TAP.pdf` (v1.4). Langage choisi : **Go** (module `github.com/cedrichenrotel/TAP`).
+
+## Le projet en bref
+Un MUD multijoueur : un **serveur TCP**, un **client CLI**, un **client GUI** (pas curses), un monde statique en **YAML/JSON**.
+- Protocole : RFC 42TAP (document joint au sujet, **pas encore dans le repo**, à ajouter). Commandes : CONNECT, LOOK, MOVE, CHAT, TAKE, DROP, INVENTORY, TALK, ATTACK, STATUS, QUEST, QUESTS, WHO, GROUP, QUIT, plus les events `EVT ...` poussés par le serveur.
+- Transport : TCP, UTF-8, un message par ligne (`\n`). Le serveur envoie `OK hello proto=1` à la connexion.
+- Monde minimum : 8 salles avec des boucles et une branche optionnelle, 3 rôles de PNJ, 4 items (dont 2 récupérables), 2 quêtes.
+- Combat : 100 HP au départ, respawn à 0 HP dans un endroit sûr avec moins de vie, ATTACK/STATUS (+ DEFEND/FLEE au choix).
+- Logs structurés (JSON) : connexions/déconnexions avec IP, commandes, réponses/erreurs, changements d'état du monde, quêtes, abus (flood).
+- Le serveur retire l'état d'un joueur déconnecté **avant** de diffuser son départ. Les clients restent réactifs pendant qu'ils reçoivent des events.
+- Outil de build : cibles install, run-server, run-client, run-client-gui, lint, clean.
+- README en anglais avec les sections imposées (voir chapitre VI du sujet).
+
+## Structure prévue
+```
+cmd/server/main.go   serveur TCP (en cours)
+cmd/client/main.go   client CLI
+cmd/gui/main.go      client GUI
+internal/            logique partagée (monde, commandes, protocole)
+```
+
+## Façon de travailler (important)
+- Le sujet impose de **comprendre chaque ligne** : il y aura une évaluation par les pairs, avec peut-être une modification du code en direct.
+- Claude **explique et guide**, avec des squelettes commentés si besoin. **L'utilisateur écrit le code lui-même.** Pas de gros blocs à copier-coller sans explication.
+- Réponses en français.
+
+## Avancement
+1. ✅ `go.mod` créé.
+2. 🔄 `cmd/server/main.go` : serveur TCP de base.
+   - Notions : `net.Listen`, boucle `Accept`, une goroutine par client (`go handleClient(conn)`), `bufio.Scanner` pour lire ligne par ligne, `defer conn.Close()`.
+   - Test : `go run ./cmd/server` puis `nc localhost 4242`.
+   - Exercice en cours : répondre `OK` à `LOOK` et `ERR` au reste (`strings.Fields`).
+3. ⏭ Liste des joueurs connectés, partagée et protégée par un `sync.Mutex`, pour pouvoir diffuser à tous (CHAT GLOBAL).
+4. ⏭ Chargement et validation du monde YAML.
