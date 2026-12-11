@@ -63,9 +63,13 @@ func handleClient(conn net.Conn) {
 		if len(words) == 0 {
 			continue
 		}
-		if words[0] == "LOOK" {
+		switch words[0] {
+		case "LOOK":
 			fmt.Fprintln(conn, "OK look")
-		} else {
+		case "QUIT":
+			fmt.Fprintln(conn, "OK bye") 
+			return
+		default:
 			fmt.Fprintln(conn, "ERR unknown command")
 		}
 	}

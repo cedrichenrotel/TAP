@@ -34,7 +34,8 @@ internal/            logique partagée (monde, commandes, protocole)
    - ✅ Boucle `for` + `Accept()`, `go handleClient(conn)`, `defer conn.Close()`, `conn.RemoteAddr()`, noms exportés (majuscule). Testé avec `nc` : « New player: 127.0.0.1 ».
    - ✅ `bufio.Scanner` + `for scanner.Scan()`, goroutines (3 = main + 2 joueurs), `fmt.Fprintln(conn, ...)`, `OK hello proto=1`, if/else (accolades obligatoires, else sur la même ligne). Répond OK à LOOK, `ERR unknown command` au reste.
    - ✅ Parser `strings.Fields`, slices, `words[0]`, panic sur ligne vide compris (lecture de la stack trace) et corrigé avec `len(words) == 0` + `continue`.
-   - 🔄 En cours : dispatcher (`switch` ou fonctions `handleLook`…), à justifier dans README « Architecture ».
+   - ✅ Dispatcher `switch words[0]` (LOOK, QUIT → `return` → defer Close, default ERR). Plus tard : une fonction par commande.
+   - (ancien) dispatcher (`switch` ou fonctions `handleLook`…), à justifier dans README « Architecture ».
    - README : sections du sujet pré-remplies (TODO), section Server et AI usage écrites. Logins : cehenrot, matgiber.
    - Test : `go run ./cmd/server` puis `nc localhost 4242`.
 3. ⏭ Liste des joueurs connectés, partagée et protégée par un `sync.Mutex`, pour pouvoir diffuser à tous (CHAT GLOBAL).
