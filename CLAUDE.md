@@ -32,8 +32,10 @@ internal/            logique partagée (monde, commandes, protocole)
    - L'utilisateur découvre Go : expliquer chaque nouvelle notion ligne par ligne. Go installé dans `~/.local/go` (sans sudo).
    - ✅ Compris et écrit : `package main`, `import`, `func main()`, `net.Listen` + `err`, `if err != nil` / `log.Fatal`, `defer listener.Close()`, `fmt.Println("port:", listener.Addr())`. Compile.
    - ✅ Boucle `for` + `Accept()`, `go handleClient(conn)`, `defer conn.Close()`, `conn.RemoteAddr()`, noms exportés (majuscule). Testé avec `nc` : « New player: 127.0.0.1 ».
-   - 🔄 En cours : `bufio.Scanner` (lire ligne par ligne) dans `handleClient`.
-   - ⏭ Ensuite : répondre `OK` à `LOOK` et `ERR` au reste (`strings.Fields`).
+   - ✅ `bufio.Scanner` + `for scanner.Scan()`, goroutines (3 = main + 2 joueurs), `fmt.Fprintln(conn, ...)`, `OK hello proto=1`, if/else (accolades obligatoires, else sur la même ligne). Répond OK à LOOK, `ERR unknown command` au reste.
+   - ✅ Parser `strings.Fields`, slices, `words[0]`, panic sur ligne vide compris (lecture de la stack trace) et corrigé avec `len(words) == 0` + `continue`.
+   - 🔄 En cours : dispatcher (`switch` ou fonctions `handleLook`…), à justifier dans README « Architecture ».
+   - README : sections du sujet pré-remplies (TODO), section Server et AI usage écrites. Logins : cehenrot, matgiber.
    - Test : `go run ./cmd/server` puis `nc localhost 4242`.
 3. ⏭ Liste des joueurs connectés, partagée et protégée par un `sync.Mutex`, pour pouvoir diffuser à tous (CHAT GLOBAL).
 4. ⏭ Chargement et validation du monde YAML.
