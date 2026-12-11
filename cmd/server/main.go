@@ -46,7 +46,9 @@ func handleClient(conn net.Conn) {
 	// RemoteAddr: donne adresse du joueur
 	fmt.Println("New player:", conn.RemoteAddr())
 	
+	// Envois un message de validation si conneceter
 	fmt.Fprintln(conn, "OK hello proto=1")
+
 	// Ecoute ce player tape
 	scanner := bufio.NewScanner(conn)
 
