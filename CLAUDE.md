@@ -31,8 +31,9 @@ internal/            logique partagée (monde, commandes, protocole)
 2. 🔄 `cmd/server/main.go` : serveur TCP de base.
    - L'utilisateur découvre Go : expliquer chaque nouvelle notion ligne par ligne. Go installé dans `~/.local/go` (sans sudo).
    - ✅ Compris et écrit : `package main`, `import`, `func main()`, `net.Listen` + `err`, `if err != nil` / `log.Fatal`, `defer listener.Close()`, `fmt.Println("port:", listener.Addr())`. Compile.
-   - 🔄 En cours : boucle `for` + `listener.Accept()` (explication de `Accept`).
-   - ⏭ Ensuite : une goroutine par client (`go handleClient(conn)`), `bufio.Scanner` (lire ligne par ligne), `defer conn.Close()`, répondre `OK` à `LOOK` et `ERR` au reste (`strings.Fields`).
+   - ✅ Boucle `for` + `Accept()`, `go handleClient(conn)`, `defer conn.Close()`, `conn.RemoteAddr()`, noms exportés (majuscule). Testé avec `nc` : « New player: 127.0.0.1 ».
+   - 🔄 En cours : `bufio.Scanner` (lire ligne par ligne) dans `handleClient`.
+   - ⏭ Ensuite : répondre `OK` à `LOOK` et `ERR` au reste (`strings.Fields`).
    - Test : `go run ./cmd/server` puis `nc localhost 4242`.
 3. ⏭ Liste des joueurs connectés, partagée et protégée par un `sync.Mutex`, pour pouvoir diffuser à tous (CHAT GLOBAL).
 4. ⏭ Chargement et validation du monde YAML.
