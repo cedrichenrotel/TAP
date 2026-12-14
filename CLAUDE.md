@@ -38,5 +38,11 @@ internal/            logique partagée (monde, commandes, protocole)
    - (ancien) dispatcher (`switch` ou fonctions `handleLook`…), à justifier dans README « Architecture ».
    - README : sections du sujet pré-remplies (TODO), section Server et AI usage écrites. Logins : cehenrot, matgiber.
    - Test : `go run ./cmd/server` puis `nc localhost 4242`.
-3. ⏭ Liste des joueurs connectés, partagée et protégée par un `sync.Mutex`, pour pouvoir diffuser à tous (CHAT GLOBAL).
+3. 🔄 Liste des joueurs connectés, partagée et protégée par un `sync.Mutex`, pour pouvoir diffuser à tous (CHAT GLOBAL).
+   - Code découpé par thème : `main.go` (Listen/Accept), `client.go` (map `clients`, `mu sync.Mutex`, `removeClient`, bientôt `addClient`/`broadcast`), `handler.go` (`handleClient` + switch des commandes). Ajout dans la map sous verrou : ✅.
+   - ✅ `removeClient(conn)` : suppression sous verrou, appelée par `defer` (ordre LIFO : passe avant `conn.Close()`). Testé avec `-race` et 20 clients simultanés : 0 race.
+   - ✅ `broadcast(msg)` (verrou + `for player := range clients`). Notions vues : `range`, `:=` vs `=`, portée des variables, shadowing.
+   - ✅ `CHAT GLOBAL <msg>` : guard clauses (`len(words) < 3`, `words[1] != "GLOBAL"`, `continue`), `strings.Join(words[2:], " ")`, `EVT GLOBAL CHAT <addr> <msg>`. Testé avec 2 clients et `-race` : OK.
+   - À faire : réponses au format du protocole (`OK` seul, `ERR ...` au lieu de `[ERROR]...`, sans point final). gofmt sur `client.go`, car Format On Save ne marche pas encore.
+   - Ensuite : `CONNECT <nom>` pour remplacer l'adresse IP par un vrai nom.
 4. ⏭ Chargement et validation du monde YAML.

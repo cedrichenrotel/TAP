@@ -10,13 +10,13 @@ package main
 
 // import bibliotheque natif de go
 import (
-	"fmt"     // permet d'afficher du texte
-	"log"     // permet gerer les erreurs
-	"net"     // permet de gerer le reseau
+	"fmt" // permet d'afficher du texte
+	"log" // permet gerer les erreurs
+	"net" // permet de gerer le reseau
 )
 
 func main() {
-	
+
 	listener, err := net.Listen("tcp", ":4242")
 	if err != nil {
 		log.Fatal(err)

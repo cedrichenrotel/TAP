@@ -5,14 +5,8 @@ import (
 	"fmt"     // permet d'afficher du texte
 	"net"     // permet de gerer le reseau
 	"strings" // permet manipuler des srings
-	"sync"	// permetde gerer les thread
+	"log" // permet gerer les erreurs
 )
-
-// Variable globale:
-// Permet de stocker toute les conn
-var clients = make(map[net.Conn]bool)
-// verrou qui protege les goroutine(mutex)
-var mu sync.Mutex
 
 /* Fonction permet d'ecouter ce que tape le
 client une fois connecter au port et de lui
@@ -20,19 +14,17 @@ repondre.
 */
 
 func handleClient(conn net.Conn) {
-	
+
 	defer conn.Close()
-	
-	mu.Lock()
-	// Enrgitre dans le dict la conn du player
-	clients[conn] = true
-	mu.Unlock()
-	
+
+	addClient(conn)
+
 	// Supprime la conn une fois fonction terminer
-	defer delete(clients, conn)
+	defer removeClient(conn)
 
 	// RemoteAddr: donne adresse du joueur
-	fmt.Println("New player:", conn.RemoteAddr())
+	playerAddr := conn.RemoteAddr()
+	fmt.Println("New player:", playerAddr)
 
 	// Envois un message de validation si conneceter
 	fmt.Fprintln(conn, "OK hello proto=1")
@@ -52,17 +44,30 @@ func handleClient(conn net.Conn) {
 		}
 		switch words[0] {
 		case "LOOK":
-			fmt.Fprintln(conn, "OK look")
+			fmt.Fprintln(conn, "OK look.")
+		case "CHAT":
+			if len(words) < 3 {
+				fmt.Fprintln(conn, "[ERROR]Insufficient word count: len(words) >= 3.")
+				continue
+			}
+			if words[1] != "GLOBAL" {
+				fmt.Fprintln(conn, "[ERROR]Unknown channel.")
+				continue
+			}
+			fmt.Fprintln(conn, "OK chat.")
+			text:= strings.Join(words[2:], " ")
+			msg := fmt.Sprintf("EVT GLOBAL CHAT %s %s", playerAddr.String(), text)
+			broadcast(msg)
 		case "QUIT":
-			fmt.Fprintln(conn, "OK bye") 
+			fmt.Fprintln(conn, "OK bye.")
 			return
 		default:
-			fmt.Fprintln(conn, "ERR unknown command")
+			fmt.Fprintln(conn, "ERR unknown command.")
 		}
 	}
 
-}
-
-func rmoveClient(conn net.Conn){
-	
+	err := scanner.Err()
+	if err != nil {
+		log.Println("read error", playerAddr.String(), err)
+	}
 }
