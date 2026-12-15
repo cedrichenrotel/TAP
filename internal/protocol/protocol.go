@@ -8,6 +8,7 @@ const (
 	ErrItemNotFound          = "ERR 404 ITEM_NOT_FOUND"          // article non trouver
 	ErrInsufficientCountWord = "ERR 407 INSUFFICIENT_COUNT_WORD" // Message vide
 	ErrUnknownChannel        = "ERR 408 UNKNOWN_CHANNEL"         //Canal du chat inconnu
+	ErrNamaInUse             = "ERR 201 NAME_IN_USE"             //nom deja existant
 
 )
 

@@ -54,5 +54,14 @@ internal/            logique partagée (monde, commandes, protocole)
      - [x] g. Tester chaque cas avec `nc`.
      - [x] h. README « Protocol Implementation » : documenter les codes maison (écart au RFC).
      - [x] i. `gofmt` sur `client.go`/`handler.go` (Format On Save ne marche pas encore).
-   - Ensuite : `CONNECT <nom>` pour remplacer l'adresse IP par un vrai nom.
+   - 🔄 **CONNECT** (liste de tâches, à cocher). Choix : on n'inscrit le joueur dans `clients` qu'après un CONNECT réussi (état AUTHENTICATED du RFC), donc `broadcast` ne touche que des joueurs identifiés.
+     - [x] a. Map `clients` : `map[net.Conn]string` (clé = conn, valeur = nom).
+     - [ ] b. `addClient(conn, name) bool` : sous verrou, parcourir les valeurs ; nom déjà pris → `false` ; sinon inscrire → `true`. Attention : déverrouiller sur les deux chemins (`defer mu.Unlock()`).
+     - [ ] c. `handleClient` : retirer `addClient` du début (garder `defer removeClient`, `delete` d'une clé absente ne fait rien).
+     - [ ] d. Constantes `OkConnected = "OK connected"`, `ErrNameInUse = "ERR 201 NAME_IN_USE"` (et renommer `OkConnect` → `OkHello`).
+     - [ ] e. `case "CONNECT"` : vérifier `len(words) == 2`, appeler `addClient`, répondre OK/ERR, garder le nom dans une variable locale `name`.
+     - [ ] f. Refuser les autres commandes tant que `name == ""` (code maison à choisir + README), et un 2e CONNECT.
+     - [ ] g. `CHAT` : `EVT GLOBAL CHAT <name> <msg>` au lieu de l'adresse IP.
+     - [ ] h. Tests `nc` : 2 joueurs, même nom → `ERR 201` ; CHAT avant CONNECT ; déconnexion puis reprise du nom.
+     - [ ] i. README (Server, Protocol Implementation).
 4. ⏭ Chargement et validation du monde YAML.

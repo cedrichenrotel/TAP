@@ -9,15 +9,22 @@ import (
 /*fichier contenanat l'annuaire des joueurs proteger par
 des mutex */
 
-var clients = make(map[net.Conn]bool)
+var clients = make(map[net.Conn]string)
 var mu sync.Mutex
 
 // ajout securiseejoueur dans le dict 'var clients'
-func addClient(conn net.Conn) {
+func addClient(conn net.Conn, name string) bool{
 	mu.Lock()
+	defer mu.Unlock()
 	// Enrgitre dans le dict la conn du player
-	clients[conn] = true
-	mu.Unlock()
+	for _, playerName := range clients {
+		//si playerName est deja dans la liste return false
+		if playerName == clients[conn]{
+			return false
+		}
+		clients[conn] = playerName
+		}
+	return true
 }
 
 // securitee pour le cas si de joueur ce deconnecte simultanement

@@ -18,7 +18,7 @@ func handleClient(conn net.Conn) {
 
 	defer conn.Close()
 
-	addClient(conn)
+	addClient(conn, )
 
 	// Supprime la conn une fois fonction terminer
 	defer removeClient(conn)
