@@ -1,6 +1,6 @@
 # TAP — A shared-world retro text adventure (42 project)
 
-Sujet complet : `en.subject TAP.pdf` (v1.4). Langage choisi : **Go** (module `github.com/cedrichenrotel/TAP`).
+Sujet complet : `en.subject TAP.pdf` (v1.4). Langage choisi : **Go** (module `project/TAP`).
 
 ## Le projet en bref
 Un MUD multijoueur : un **serveur TCP**, un **client CLI**, un **client GUI** (pas curses), un monde statique en **YAML/JSON**.
@@ -43,6 +43,16 @@ internal/            logique partagée (monde, commandes, protocole)
    - ✅ `removeClient(conn)` : suppression sous verrou, appelée par `defer` (ordre LIFO : passe avant `conn.Close()`). Testé avec `-race` et 20 clients simultanés : 0 race.
    - ✅ `broadcast(msg)` (verrou + `for player := range clients`). Notions vues : `range`, `:=` vs `=`, portée des variables, shadowing.
    - ✅ `CHAT GLOBAL <msg>` : guard clauses (`len(words) < 3`, `words[1] != "GLOBAL"`, `continue`), `strings.Join(words[2:], " ")`, `EVT GLOBAL CHAT <addr> <msg>`. Testé avec 2 clients et `-race` : OK.
-   - À faire : réponses au format du protocole (`OK` seul, `ERR ...` au lieu de `[ERROR]...`, sans point final). gofmt sur `client.go`, car Format On Save ne marche pas encore.
+   - RFC ajouté dans `rfc/protocol-rfc.html`. Récap du 15/12 fait (go, defer LIFO, slices `[2:]`, mutex en lecture, `scanner.Err`).
+   - ✅ **Format du protocole** (liste de tâches, à cocher) :
+     - [x] a. Structure : constantes dans `internal/protocol/protocol.go` (package protocol, noms exportés, import `project/TAP/internal/protocol`). Module renommé `project/TAP`.
+     - [x] b. Codes maison : 403 UNKNOWN_COMMAND, 407 INSUFFICIENT_COUNT_WORD, 408 UNKNOWN_CHANNEL. Réponses OK aussi en constantes (2e bloc const), format `ERR <3 chiffres> <MESSAGE>`.
+     - [x] c. `CHAT` réussi → `OK` seul.
+     - [x] d. Points finaux retirés, `OK bye`, `OK hello proto=1` en constante.
+     - [x] e. Remplacer `[ERROR]...` et `ERR unknown command.` par les nouveaux codes.
+     - [x] f. Commandes insensibles à la casse (RFC 4.2) : `look` = `LOOK`.
+     - [x] g. Tester chaque cas avec `nc`.
+     - [x] h. README « Protocol Implementation » : documenter les codes maison (écart au RFC).
+     - [x] i. `gofmt` sur `client.go`/`handler.go` (Format On Save ne marche pas encore).
    - Ensuite : `CONNECT <nom>` pour remplacer l'adresse IP par un vrai nom.
 4. ⏭ Chargement et validation du monde YAML.

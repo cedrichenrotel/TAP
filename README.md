@@ -27,13 +27,70 @@ go run ./cmd/server      # terminal 1: start the server
 nc localhost 4242        # terminal 2: connect as a player
 ```
 
+Commands available so far:
+
+| Command | Response |
+|---|---|
+| `LOOK` | `OK` |
+| `CHAT GLOBAL <message>` | `OK`, then `EVT GLOBAL CHAT <player> <message>` sent to every connected player |
+| `QUIT` | `OK bye`, then the connection is closed |
+| anything else | `ERR 403 UNKNOWN_COMMAND` |
+
 ## Architecture
 
-TODO
+The server code is split by topic:
+
+- `cmd/server/main.go`: opens TCP port `4242` and accepts players in a loop.
+  Each player is handled in its own goroutine (`go handleClient(conn)`), so
+  the server never waits for one player before accepting the next one.
+- `cmd/server/handler.go`: `handleClient` reads each line sent by a player
+  (`bufio.Scanner`), splits it into words (`strings.Fields`) and chooses the
+  command with a `switch` on the first word (inline handling for now).
+  Empty lines are ignored.
+- `cmd/server/client.go`: the list of connected players, stored in a shared
+  map (`clients`). Because several goroutines use this map at the same time,
+  every access is protected by a mutex (`sync.Mutex`): `addClient`,
+  `removeClient` and `broadcast` (send a message to every player).
+- `internal/protocol/protocol.go`: every fixed protocol response (`OK ...`
+  and `ERR ...`) is defined once as a constant, so a message is changed in
+  only one place.
+
+When a player leaves, `removeClient` runs before the connection is closed
+(deferred calls run in reverse order), so no message is ever sent to a
+closed connection.
 
 ## Protocol Implementation
 
-TODO
+The server follows RFC 42TAP (`rfc/protocol-rfc.html`). Error responses use
+the RFC format `ERR <3-digit code> <MESSAGE>`.
+
+The RFC does not define error codes for malformed commands, so we added our
+own codes in the `4xx` family (player errors, non-fatal), using numbers that
+the RFC does not already use:
+
+| Code | Message | Meaning |
+|---|---|---|
+| `403` | `UNKNOWN_COMMAND` | The first word is not a known command |
+| `407` | `INSUFFICIENT_COUNT_WORD` | Missing arguments (e.g. `CHAT GLOBAL` with no message) |
+| `408` | `UNKNOWN_CHANNEL` | Unknown chat channel (only `GLOBAL` for now) |
+
+Command names are case-insensitive, as required by the RFC (`look` = `LOOK`).
+We also made the chat channel case-insensitive (`global` = `GLOBAL`); the
+message itself is never changed.
+
+## Definitions
+
+- **Goroutine**: a function that runs at the same time as the rest of the
+  program (a very light thread). Started with `go`:
+  `go handleClient(conn)`.
+- **Mutex**: a lock that lets only one goroutine at a time use shared data:
+  `mu.Lock()` ... `mu.Unlock()`.
+- **Map**: a "key → value" dictionary, used to store connected players:
+  `var clients = make(map[net.Conn]bool)`.
+- **defer**: runs a call when the function ends; several `defer` run in
+  reverse order: `defer conn.Close()`.
+- **Event (`EVT`)**: a message the server sends on its own, without a request
+  from this player: `EVT GLOBAL CHAT alice hello`.
 
 ## Combat System
 

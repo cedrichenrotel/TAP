@@ -1,11 +1,12 @@
 package main
 
 import (
-	"bufio"   // permet de lire du texte
-	"fmt"     // permet d'afficher du texte
-	"net"     // permet de gerer le reseau
-	"strings" // permet manipuler des srings
-	"log" // permet gerer les erreurs
+	"bufio"                         // permet de lire du texte
+	"fmt"                           // permet d'afficher du texte
+	"log"                           // permet gerer les erreurs
+	"net"                           // permet de gerer le reseau
+	"project/TAP/internal/protocol" // import dossier protocol
+	"strings"                       // permet manipuler des srings
 )
 
 /* Fonction permet d'ecouter ce que tape le
@@ -27,13 +28,22 @@ func handleClient(conn net.Conn) {
 	fmt.Println("New player:", playerAddr)
 
 	// Envois un message de validation si conneceter
-	fmt.Fprintln(conn, "OK hello proto=1")
+	fmt.Fprintln(conn, protocol.OkHello)
 
 	// Ecoute ce player tape
 	scanner := bufio.NewScanner(conn)
 
+	/* Scan() : il attend qu'une ligne complète arrive
+	(jusqu'au \n), la range de côté, puis renvoie true,
+	et scanner.Text() te la donne. Il renvoie false dans deux cas :
+		- le joueur s'est déconnecté normalement (Ctrl+C dans nc),
+		et scanner.Err() vaut alors nil, donc rien ne s'affiche.
+		- il y a eu un vrai problème (connexion coupée brutalement,
+		ligne trop longue), et scanner.Err() contient alors l'erreur,
+		que tu journalises.
+	C'est le facteur qui s'arrête soit parce qu'il n'y a plus de courrier,
+	soit parce que la boîte est cassée, et Err() te dit laquelle des deux.*/
 	for scanner.Scan() {
-		// Affiche ce que l'utilisateur a taper
 		fmt.Println(scanner.Text())
 
 		// Initial l'entree utilisateur dans une var
@@ -42,27 +52,27 @@ func handleClient(conn net.Conn) {
 		if len(words) == 0 {
 			continue
 		}
-		switch words[0] {
+		switch strings.ToUpper(words[0]) {
 		case "LOOK":
-			fmt.Fprintln(conn, "OK look.")
+			fmt.Fprintln(conn, protocol.Ok)
 		case "CHAT":
 			if len(words) < 3 {
-				fmt.Fprintln(conn, "[ERROR]Insufficient word count: len(words) >= 3.")
+				fmt.Fprintln(conn, protocol.ErrInsufficientCountWord)
 				continue
 			}
-			if words[1] != "GLOBAL" {
-				fmt.Fprintln(conn, "[ERROR]Unknown channel.")
+			if strings.ToUpper(words[1]) != "GLOBAL" {
+				fmt.Fprintln(conn, protocol.ErrUnknownChannel)
 				continue
 			}
-			fmt.Fprintln(conn, "OK chat.")
-			text:= strings.Join(words[2:], " ")
+			fmt.Fprintln(conn, protocol.Ok)
+			text := strings.Join(words[2:], " ")
 			msg := fmt.Sprintf("EVT GLOBAL CHAT %s %s", playerAddr.String(), text)
 			broadcast(msg)
 		case "QUIT":
-			fmt.Fprintln(conn, "OK bye.")
+			fmt.Fprintln(conn, protocol.OkQuit)
 			return
 		default:
-			fmt.Fprintln(conn, "ERR unknown command.")
+			fmt.Fprintln(conn, protocol.ErrUnknownCommand)
 		}
 	}
 

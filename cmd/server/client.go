@@ -1,15 +1,15 @@
 package main
 
 import (
+	"fmt"  // permet d'afficher du texte
 	"net"  // permet de gerer le reseau
 	"sync" // permetde gerer les thread
-	"fmt"     // permet d'afficher du texte
 )
 
-// Variable globale:
-// Permet de stocker toute les conn
+/*fichier contenanat l'annuaire des joueurs proteger par
+des mutex */
+
 var clients = make(map[net.Conn]bool)
-// verrou qui protege les goroutine(mutex)
 var mu sync.Mutex
 
 // ajout securiseejoueur dans le dict 'var clients'
@@ -29,9 +29,10 @@ func removeClient(conn net.Conn) {
 
 }
 
+// envoi message pour tous le monde
 func broadcast(msg string) {
 	mu.Lock()
-	for player := range clients{
+	for player := range clients {
 		fmt.Fprintln(player, msg)
 	}
 	mu.Unlock()
