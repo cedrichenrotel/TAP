@@ -13,17 +13,18 @@ var clients = make(map[net.Conn]string)
 var mu sync.Mutex
 
 // ajout securiseejoueur dans le dict 'var clients'
-func addClient(conn net.Conn, name string) bool{
+func addClient(conn net.Conn, name string) bool {
 	mu.Lock()
 	defer mu.Unlock()
 	// Enrgitre dans le dict la conn du player
 	for _, playerName := range clients {
+
 		//si playerName est deja dans la liste return false
-		if playerName == clients[conn]{
+		if playerName == name {
 			return false
 		}
-		clients[conn] = playerName
-		}
+	}
+	clients[conn] = name
 	return true
 }
 

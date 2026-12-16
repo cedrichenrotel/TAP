@@ -29,6 +29,6 @@ func main() {
 			log.Println(err)
 			continue
 		}
-		go handleClient(conn)
+		go handlerClient(conn)
 	}
 }

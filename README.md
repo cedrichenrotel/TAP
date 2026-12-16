@@ -29,8 +29,12 @@ nc localhost 4242        # terminal 2: connect as a player
 
 Commands available so far:
 
+A player must first choose a name with `CONNECT`. Until then, only
+`CONNECT` and `QUIT` are accepted.
+
 | Command | Response |
 |---|---|
+| `CONNECT <name>` | `OK connected`, or `ERR 201 NAME_IN_USE` if a connected player already uses this name |
 | `LOOK` | `OK` |
 | `CHAT GLOBAL <message>` | `OK`, then `EVT GLOBAL CHAT <player> <message>` sent to every connected player |
 | `QUIT` | `OK bye`, then the connection is closed |
@@ -48,7 +52,8 @@ The server code is split by topic:
   command with a `switch` on the first word (inline handling for now).
   Empty lines are ignored.
 - `cmd/server/client.go`: the list of connected players, stored in a shared
-  map (`clients`). Because several goroutines use this map at the same time,
+  map (`clients`: connection → player name). A player is added only after a
+  successful `CONNECT`, so messages are only sent to identified players. Because several goroutines use this map at the same time,
   every access is protected by a mutex (`sync.Mutex`): `addClient`,
   `removeClient` and `broadcast` (send a message to every player).
 - `internal/protocol/protocol.go`: every fixed protocol response (`OK ...`
@@ -64,14 +69,18 @@ closed connection.
 The server follows RFC 42TAP (`rfc/protocol-rfc.html`). Error responses use
 the RFC format `ERR <3-digit code> <MESSAGE>`.
 
-The RFC does not define error codes for malformed commands, so we added our
-own codes in the `4xx` family (player errors, non-fatal), using numbers that
-the RFC does not already use:
+The RFC does not define error codes for malformed commands or for a player
+who is not identified yet, so we added our own codes, using numbers that the
+RFC does not already use: `2xx` for identity errors (like `201 NAME_IN_USE`)
+and `4xx` for other player errors (non-fatal).
 
 | Code | Message | Meaning |
 |---|---|---|
+| `202` | `NAME_INVALID` | The name must be 3 to 15 characters long |
+| `203` | `NOT_CONNECTED` | Command sent before `CONNECT` (only `CONNECT` and `QUIT` are allowed) |
+| `204` | `ALREADY_CONNECTED` | `CONNECT` sent twice: a player cannot change name |
 | `403` | `UNKNOWN_COMMAND` | The first word is not a known command |
-| `407` | `INSUFFICIENT_COUNT_WORD` | Missing arguments (e.g. `CHAT GLOBAL` with no message) |
+| `407` | `INSUFFICIENT_COUNT_WORD` | Wrong number of words (e.g. `CHAT GLOBAL` with no message, or a name with a space) |
 | `408` | `UNKNOWN_CHANNEL` | Unknown chat channel (only `GLOBAL` for now) |
 
 Command names are case-insensitive, as required by the RFC (`look` = `LOOK`).

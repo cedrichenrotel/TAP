@@ -56,12 +56,13 @@ internal/            logique partagée (monde, commandes, protocole)
      - [x] i. `gofmt` sur `client.go`/`handler.go` (Format On Save ne marche pas encore).
    - 🔄 **CONNECT** (liste de tâches, à cocher). Choix : on n'inscrit le joueur dans `clients` qu'après un CONNECT réussi (état AUTHENTICATED du RFC), donc `broadcast` ne touche que des joueurs identifiés.
      - [x] a. Map `clients` : `map[net.Conn]string` (clé = conn, valeur = nom).
-     - [ ] b. `addClient(conn, name) bool` : sous verrou, parcourir les valeurs ; nom déjà pris → `false` ; sinon inscrire → `true`. Attention : déverrouiller sur les deux chemins (`defer mu.Unlock()`).
-     - [ ] c. `handleClient` : retirer `addClient` du début (garder `defer removeClient`, `delete` d'une clé absente ne fait rien).
-     - [ ] d. Constantes `OkConnected = "OK connected"`, `ErrNameInUse = "ERR 201 NAME_IN_USE"` (et renommer `OkConnect` → `OkHello`).
-     - [ ] e. `case "CONNECT"` : vérifier `len(words) == 2`, appeler `addClient`, répondre OK/ERR, garder le nom dans une variable locale `name`.
-     - [ ] f. Refuser les autres commandes tant que `name == ""` (code maison à choisir + README), et un 2e CONNECT.
-     - [ ] g. `CHAT` : `EVT GLOBAL CHAT <name> <msg>` au lieu de l'adresse IP.
-     - [ ] h. Tests `nc` : 2 joueurs, même nom → `ERR 201` ; CHAT avant CONNECT ; déconnexion puis reprise du nom.
-     - [ ] i. README (Server, Protocol Implementation).
+     - [x] b. `addClient(conn, name) bool` : sous verrou, parcourir les valeurs ; nom déjà pris → `false` ; sinon inscrire → `true`. Attention : déverrouiller sur les deux chemins (`defer mu.Unlock()`).
+     - [x] c. `handleClient` : retirer `addClient` du début (garder `defer removeClient`, `delete` d'une clé absente ne fait rien).
+     - [x] d. Constantes `OkConnected = "OK connected"`, `ErrNameInUse = "ERR 201 NAME_IN_USE"` (et renommer `OkConnect` → `OkHello`).
+     - [x] e. `case "CONNECT"` : vérifier `len(words) == 2`, appeler `addClient`, répondre OK/ERR, garder le nom dans une variable locale `name`.
+     - [x] f. Garde avant le switch : `name == "" && cmd != "CONNECT" && cmd != "QUIT"` → `ERR 203 NOT_CONNECTED`. 2e CONNECT → `ERR 204 ALREADY_CONNECTED` (`if name != ""` en 1er dans le case). `cmd := strings.ToUpper(words[0])` après le test de ligne vide.
+     - [x] g. `CHAT` : `EVT GLOBAL CHAT <name> <msg>` au lieu de l'adresse IP.
+     - [x] h. Tests `nc` : 2 joueurs, même nom → `ERR 201` ; CHAT avant CONNECT ; déconnexion puis reprise du nom.
+     - [x] i. README (Server, Architecture, Protocol Implementation : codes 202, 203, 204).
+     - [x] j. Longueur du nom 3 à 15 (`ERR 202 NAME_INVALID`, encore avec `len` = octets), choix maison à documenter. Piège : `len` compte des octets → `utf8.RuneCountInString`.
 4. ⏭ Chargement et validation du monde YAML.

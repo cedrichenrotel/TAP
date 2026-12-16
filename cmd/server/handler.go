@@ -14,11 +14,9 @@ client une fois connecter au port et de lui
 repondre.
 */
 
-func handleClient(conn net.Conn) {
+func handlerClient(conn net.Conn) {
 
 	defer conn.Close()
-
-	addClient(conn, )
 
 	// Supprime la conn une fois fonction terminer
 	defer removeClient(conn)
@@ -36,38 +34,38 @@ func handleClient(conn net.Conn) {
 	/* Scan() : il attend qu'une ligne complète arrive
 	(jusqu'au \n), la range de côté, puis renvoie true,
 	et scanner.Text() te la donne. Il renvoie false dans deux cas :
-		- le joueur s'est déconnecté normalement (Ctrl+C dans nc),
-		et scanner.Err() vaut alors nil, donc rien ne s'affiche.
-		- il y a eu un vrai problème (connexion coupée brutalement,
-		ligne trop longue), et scanner.Err() contient alors l'erreur,
-		que tu journalises.
+	- le joueur s'est déconnecté normalement (Ctrl+C dans nc),
+	et scanner.Err() vaut alors nil, donc rien ne s'affiche.
+	- il y a eu un vrai problème (connexion coupée brutalement,
+	ligne trop longue), et scanner.Err() contient alors l'erreur,
+	que tu journalises.
 	C'est le facteur qui s'arrête soit parce qu'il n'y a plus de courrier,
 	soit parce que la boîte est cassée, et Err() te dit laquelle des deux.*/
+	name := ""
 	for scanner.Scan() {
 		fmt.Println(scanner.Text())
 
 		// Initial l'entree utilisateur dans une var
 		words := strings.Fields(scanner.Text())
+		// convertis le premier mot en maj.
 
 		if len(words) == 0 {
 			continue
 		}
-		switch strings.ToUpper(words[0]) {
+
+		cmd := strings.ToUpper(words[0])
+		// bloc le chat si joueur n'est pas connecter
+		if name == "" && cmd != "CONNECT" && cmd != "QUIT" {
+			fmt.Fprintln(conn, protocol.ErrNotConnected)
+			continue
+		}
+		switch cmd {
+		case "CONNECT":
+			name = handleConnect(conn, words, name)
 		case "LOOK":
 			fmt.Fprintln(conn, protocol.Ok)
 		case "CHAT":
-			if len(words) < 3 {
-				fmt.Fprintln(conn, protocol.ErrInsufficientCountWord)
-				continue
-			}
-			if strings.ToUpper(words[1]) != "GLOBAL" {
-				fmt.Fprintln(conn, protocol.ErrUnknownChannel)
-				continue
-			}
-			fmt.Fprintln(conn, protocol.Ok)
-			text := strings.Join(words[2:], " ")
-			msg := fmt.Sprintf("EVT GLOBAL CHAT %s %s", playerAddr.String(), text)
-			broadcast(msg)
+			handleChat(conn, words, name)
 		case "QUIT":
 			fmt.Fprintln(conn, protocol.OkQuit)
 			return
@@ -80,4 +78,47 @@ func handleClient(conn net.Conn) {
 	if err != nil {
 		log.Println("read error", playerAddr.String(), err)
 	}
+}
+
+/* fonction permet de connecter des player sans erreur */
+func handleConnect(conn net.Conn, words []string, name string) string {
+
+	if name != "" {
+		// si deja connecter, on refuse un 2eme CONNECT
+		fmt.Fprintln(conn, protocol.ErrAlreadyConnected)
+		return name
+	}
+	if len(words) != 2 {
+		fmt.Fprintln(conn, protocol.ErrInsufficientCountWord)
+		return name
+	}
+
+	if len(words[1]) < 3 || len(words[1]) > 15 {
+		fmt.Fprintln(conn, protocol.ErrNameInvalid)
+		return name
+	}
+	if addClient(conn, words[1]) {
+		name = words[1]
+		fmt.Fprintln(conn, protocol.OkConnect)
+	} else {
+		fmt.Fprintln(conn, protocol.ErrNameInUse)
+		return name
+	}
+	return name
+}
+
+/* fonction qui permet d afficher les discutionsgeneral */
+func handleChat(conn net.Conn, words []string, name string) {
+	if len(words) < 3 {
+		fmt.Fprintln(conn, protocol.ErrInsufficientCountWord)
+		return
+	}
+	if strings.ToUpper(words[1]) != "GLOBAL" {
+		fmt.Fprintln(conn, protocol.ErrUnknownChannel)
+		return
+	}
+	fmt.Fprintln(conn, protocol.Ok)
+	text := strings.Join(words[2:], " ")
+	msg := fmt.Sprintf("EVT GLOBAL CHAT %s %s", name, text)
+	broadcast(msg)
 }
