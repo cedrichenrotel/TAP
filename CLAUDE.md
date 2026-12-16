@@ -65,4 +65,4 @@ internal/            logique partagée (monde, commandes, protocole)
      - [x] h. Tests `nc` : 2 joueurs, même nom → `ERR 201` ; CHAT avant CONNECT ; déconnexion puis reprise du nom.
      - [x] i. README (Server, Architecture, Protocol Implementation : codes 202, 203, 204).
      - [x] j. Longueur du nom 3 à 15 (`ERR 202 NAME_INVALID`, encore avec `len` = octets), choix maison à documenter. Piège : `len` compte des octets → `utf8.RuneCountInString`.
-4. ⏭ Chargement et validation du monde YAML.
+4. ⏭ Chargement et validation du monde **JSON** (choix du binôme, au lieu de YAML : `encoding/json` est dans la bibliothèque standard, et le RFC répond déjà en JSON).
