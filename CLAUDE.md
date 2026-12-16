@@ -65,4 +65,19 @@ internal/            logique partagée (monde, commandes, protocole)
      - [x] h. Tests `nc` : 2 joueurs, même nom → `ERR 201` ; CHAT avant CONNECT ; déconnexion puis reprise du nom.
      - [x] i. README (Server, Architecture, Protocol Implementation : codes 202, 203, 204).
      - [x] j. Longueur du nom 3 à 15 (`ERR 202 NAME_INVALID`, encore avec `len` = octets), choix maison à documenter. Piège : `len` compte des octets → `utf8.RuneCountInString`.
-4. ⏭ Chargement et validation du monde **JSON** (choix du binôme, au lieu de YAML : `encoding/json` est dans la bibliothèque standard, et le RFC répond déjà en JSON).
+   - ✅ Refactor dispatcher : `handleConnect(conn, words, name) string` (renvoie le nom, `return name` sur erreur) et `handleChat(conn, words, name)` dans `handler.go`. Notions : fonction qui renvoie une valeur vs non, `continue` → `return`, `[]string` vs `string`. Format `EVT GLOBAL CHAT <name> <msg>` (sans `:`). Idée en suspens : ranger les `handleX` dans `cmd/server/commands.go`.
+   - Sprintf / Fprintln / Println compris (brouillon / lettre au joueur / parler tout seul).
+4. 🔄 Chargement et validation du monde **JSON** (choix du binôme, au lieu de YAML : `encoding/json` est dans la bibliothèque standard, et le RFC répond déjà en JSON).
+   - `data/world.json` créé par le binôme (exemple minimal du sujet : 3 salles, à agrandir à 8 salles, 3 rôles PNJ, 4 objets, 2 quêtes). Syntaxe corrigée (`{ "world": {...} }`). Conseil : préfixer les ID (`loc.`, `item.`, `npc.`) comme dans le RFC.
+   - Décisions client GUI (à confirmer avec le binôme) : client natif en Go (Fyne) plutôt que web (le sujet impose TCP ; un client web demanderait une passerelle WebSocket = écart au RFC). Figma Make = maquette visuelle seulement. Images PNG possibles côté client (dossier `assets/` plus tard). Vérifier que Fyne compile sur les postes de l'école (libs GL/X11, pas de sudo).
+   - 🔄 `internal/world/world.go` (package world). Notions vues : struct Go vs C, étiquettes `json:"..."` (collées, sans espace), règle des types (texte → string, nombre → int, true → bool, {} → map ou struct, [] → slice), structs emboîtées, Room ne contient que des ID (références à valider), type au singulier / champ au pluriel, ordre des structs libre.
+     - [x] `Room` (Name, Description, Exits map[string]string, Items []string, Spawns []Spawn)
+     - [x] `Spawn` (NpcType, Count int)
+     - [x] `Item` (Name, Description, Obtainable bool)
+     - [ ] `NPC` : **à corriger demain** → la struct s'appelle `Ncps` (renommer `NPC`), le champ `Stats` a l'étiquette `json:"dialogue"` (doit être `json:"stats"`), et `Stats` n'existe pas encore (`undefined: Stats`, ne compile pas).
+     - [ ] `Stats` (HP int `json:"hp"`)
+     - [ ] `World` (Locations map[string]Room, Items map[string]Item, NPCs map[string]NPC) et `WorldFile` (World `json:"world"`)
+     - [ ] `func Load(path string) (World, error)` : `os.ReadFile` + `json.Unmarshal` (notions nouvelles : 2 valeurs de retour, erreur).
+     - [ ] Appeler `Load` dans `main.go` au démarrage (chemin relatif au dossier de lancement).
+     - [ ] Validation des références (sorties → salle existante, items/spawns → ID existants).
+     - [ ] `gofmt -w internal/world/world.go`.
