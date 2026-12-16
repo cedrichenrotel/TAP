@@ -9,6 +9,8 @@ import (
 	"fyne.io/fyne/v2/container"
 	// "fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
+    "fyne.io/fyne/v2/storage"
+	xwidget "fyne.io/x/fyne/widget" 
 )
 
 func main() {
@@ -55,11 +57,19 @@ func main() {
 	overlay := container.NewBorder(nil, barreDuBas, nil, nil, nil)
 
 	// 4. L'image qui couvre toute la fenêtre
-	img := canvas.NewImageFromFile("test.png")
-	img.FillMode = canvas.ImageFillCover
+    uri := storage.NewFileURI("test2.gif")
+	gif, err := xwidget.NewAnimatedGif(uri)
+	if err != nil {
+		panic(err)
+	}
+
+	gif.Start()
+
+	// img := canvas.NewImageFromFile("test.png")
+	// img.FillMode = canvas.ImageFillCover
 
 	// 5. Superposition : l'image au fond, l'interface par-dessus
-	content := container.NewStack(img, overlay)
+	content := container.NewStack(gif, overlay)
 
 	w.Resize(fyne.NewSize(1500, 800))
 	w.SetContent(content)
