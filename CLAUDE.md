@@ -78,7 +78,7 @@ internal/            logique partagée (monde, commandes, protocole)
      - [x] `Stat` : stats de combat (HP de départ par type de PNJ ; les HP actuels seront stockés ailleurs, dans l'état du jeu).
      - [x] `World` (Locations map[string]Room, Items map[string]Item, NPCs map[string]NPC). Notions : struct (clés fixes) vs map (clés libres = ID), étiquette mal recopiée = données vides **sans erreur**.
      - [x] `WorldFile` (World `json:"world"`) : point d'entrée pour `json.Unmarshal`, jeté après chargement. Testé : tout le world.json est lu (3 salles, 1 objet, 2 PNJ, HP, sorties, obtainable).
-     - [ ] `func Load(path string) (World, error)` : `os.ReadFile` + `json.Unmarshal` (notions nouvelles : 2 valeurs de retour, erreur).
+     - [x] `func Load(path string) (World, error)` : `os.ReadFile` + `json.Unmarshal` + `return file.World, nil`. Testé : vrai fichier = 3 salles ; JSON cassé, mauvais type et fichier absent = erreur. Notions : 2 valeurs de retour, `World{}`, `var` vs `:=` vs `=`, `&file`, affectation ≠ expression en Go (pas de `if err = f()`), une bibliothèque renvoie l'erreur sans log. `internal/main.go` supprimé (pas de `package main` dans internal).
      - [ ] Appeler `Load` dans `main.go` au démarrage (chemin relatif au dossier de lancement).
      - [ ] Validation des références (sorties → salle existante, items/spawns → ID existants).
      - [ ] `gofmt -w internal/world/world.go`.

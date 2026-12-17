@@ -62,13 +62,18 @@ retourne une erreur si la convertion echoue>
 la conversion ce fait en trois etape:
 1- lire le fichier (.json)sur le disque dur -> os.ReadFile
 2- convertir le texte en variable -> json.Unmarshal (remplit WorldFile)
+3- retourne la structure et le resultat d'erreur
 */
 func Load(path string) (World, error) {
 	data, err := os.ReadFile(path)
+	var file WorldFile
 	if err != nil {
 		return World{}, err
 	}
-	var file WorldFile
-	json.Unmarshal(data, &file)
-	return World{}, err
+	// remplit file et recupere l'erreur
+	err = json.Unmarshal(data, &file)
+	if err != nil {
+		return World{}, err
+	}
+	return file.World, nil
 }
