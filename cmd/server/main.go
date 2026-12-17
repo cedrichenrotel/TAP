@@ -13,6 +13,7 @@ import (
 	"fmt" // permet d'afficher du texte
 	"log" // permet gerer les erreurs
 	"net" // permet de gerer le reseau
+	"project/TAP/internal/world" // structure de world
 )
 
 func main() {
@@ -31,4 +32,5 @@ func main() {
 		}
 		go handlerClient(conn)
 	}
+	w, error := world.Load("data/world.json", err)
 }
