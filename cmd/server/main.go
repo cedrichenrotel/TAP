@@ -8,19 +8,35 @@
 
 package main
 
-// import natif de go
+// import bibliotheque natif de go
 import (
-	//"bufio"
-	"fmt"
-	"log"
-	"net"
+	"fmt" // permet d'afficher du texte
+	"log" // permet gerer les erreurs
+	"net" // permet de gerer le reseau
+	"project/TAP/internal/world" // structure de world
 )
 
 func main() {
+	// ajout data .json dans struct world
+	w, err := world.Load("data/world.json")
+	if err != nil{
+		log.Fatal(err)
+	}
+	fmt.Println(len(w.Locations))
+	fmt.Println(len(w.Items))
+	fmt.Println(len(w.NPCs))
 	listener, err := net.Listen("tcp", ":4242")
 	if err != nil{
 		log.Fatal(err)
 	}
 	defer listener.Close()
 	fmt.Println("port:", listener.Addr())
+	for {
+		conn, err := listener.Accept()
+		if err != nil {
+			log.Println(err)
+			continue
+		}
+		go handlerClient(conn)
+	}
 }

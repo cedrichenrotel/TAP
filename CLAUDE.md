@@ -1,6 +1,6 @@
 # TAP — A shared-world retro text adventure (42 project)
 
-Sujet complet : `en.subject TAP.pdf` (v1.4). Langage choisi : **Go** (module `github.com/cedrichenrotel/TAP`).
+Sujet complet : `en.subject TAP.pdf` (v1.4). Langage choisi : **Go** (module `project/TAP`).
 
 ## Le projet en bref
 Un MUD multijoueur : un **serveur TCP**, un **client CLI**, un **client GUI** (pas curses), un monde statique en **YAML/JSON**.
@@ -31,8 +31,54 @@ internal/            logique partagée (monde, commandes, protocole)
 2. 🔄 `cmd/server/main.go` : serveur TCP de base.
    - L'utilisateur découvre Go : expliquer chaque nouvelle notion ligne par ligne. Go installé dans `~/.local/go` (sans sudo).
    - ✅ Compris et écrit : `package main`, `import`, `func main()`, `net.Listen` + `err`, `if err != nil` / `log.Fatal`, `defer listener.Close()`, `fmt.Println("port:", listener.Addr())`. Compile.
-   - 🔄 En cours : boucle `for` + `listener.Accept()` (explication de `Accept`).
-   - ⏭ Ensuite : une goroutine par client (`go handleClient(conn)`), `bufio.Scanner` (lire ligne par ligne), `defer conn.Close()`, répondre `OK` à `LOOK` et `ERR` au reste (`strings.Fields`).
+   - ✅ Boucle `for` + `Accept()`, `go handleClient(conn)`, `defer conn.Close()`, `conn.RemoteAddr()`, noms exportés (majuscule). Testé avec `nc` : « New player: 127.0.0.1 ».
+   - ✅ `bufio.Scanner` + `for scanner.Scan()`, goroutines (3 = main + 2 joueurs), `fmt.Fprintln(conn, ...)`, `OK hello proto=1`, if/else (accolades obligatoires, else sur la même ligne). Répond OK à LOOK, `ERR unknown command` au reste.
+   - ✅ Parser `strings.Fields`, slices, `words[0]`, panic sur ligne vide compris (lecture de la stack trace) et corrigé avec `len(words) == 0` + `continue`.
+   - ✅ Dispatcher `switch words[0]` (LOOK, QUIT → `return` → defer Close, default ERR). Plus tard : une fonction par commande.
+   - (ancien) dispatcher (`switch` ou fonctions `handleLook`…), à justifier dans README « Architecture ».
+   - README : sections du sujet pré-remplies (TODO), section Server et AI usage écrites. Logins : cehenrot, matgiber.
    - Test : `go run ./cmd/server` puis `nc localhost 4242`.
-3. ⏭ Liste des joueurs connectés, partagée et protégée par un `sync.Mutex`, pour pouvoir diffuser à tous (CHAT GLOBAL).
-4. ⏭ Chargement et validation du monde YAML.
+3. 🔄 Liste des joueurs connectés, partagée et protégée par un `sync.Mutex`, pour pouvoir diffuser à tous (CHAT GLOBAL).
+   - Code découpé par thème : `main.go` (Listen/Accept), `client.go` (map `clients`, `mu sync.Mutex`, `removeClient`, bientôt `addClient`/`broadcast`), `handler.go` (`handleClient` + switch des commandes). Ajout dans la map sous verrou : ✅.
+   - ✅ `removeClient(conn)` : suppression sous verrou, appelée par `defer` (ordre LIFO : passe avant `conn.Close()`). Testé avec `-race` et 20 clients simultanés : 0 race.
+   - ✅ `broadcast(msg)` (verrou + `for player := range clients`). Notions vues : `range`, `:=` vs `=`, portée des variables, shadowing.
+   - ✅ `CHAT GLOBAL <msg>` : guard clauses (`len(words) < 3`, `words[1] != "GLOBAL"`, `continue`), `strings.Join(words[2:], " ")`, `EVT GLOBAL CHAT <addr> <msg>`. Testé avec 2 clients et `-race` : OK.
+   - RFC ajouté dans `rfc/protocol-rfc.html`. Récap du 15/12 fait (go, defer LIFO, slices `[2:]`, mutex en lecture, `scanner.Err`).
+   - ✅ **Format du protocole** (liste de tâches, à cocher) :
+     - [x] a. Structure : constantes dans `internal/protocol/protocol.go` (package protocol, noms exportés, import `project/TAP/internal/protocol`). Module renommé `project/TAP`.
+     - [x] b. Codes maison : 403 UNKNOWN_COMMAND, 407 INSUFFICIENT_COUNT_WORD, 408 UNKNOWN_CHANNEL. Réponses OK aussi en constantes (2e bloc const), format `ERR <3 chiffres> <MESSAGE>`.
+     - [x] c. `CHAT` réussi → `OK` seul.
+     - [x] d. Points finaux retirés, `OK bye`, `OK hello proto=1` en constante.
+     - [x] e. Remplacer `[ERROR]...` et `ERR unknown command.` par les nouveaux codes.
+     - [x] f. Commandes insensibles à la casse (RFC 4.2) : `look` = `LOOK`.
+     - [x] g. Tester chaque cas avec `nc`.
+     - [x] h. README « Protocol Implementation » : documenter les codes maison (écart au RFC).
+     - [x] i. `gofmt` sur `client.go`/`handler.go` (Format On Save ne marche pas encore).
+   - 🔄 **CONNECT** (liste de tâches, à cocher). Choix : on n'inscrit le joueur dans `clients` qu'après un CONNECT réussi (état AUTHENTICATED du RFC), donc `broadcast` ne touche que des joueurs identifiés.
+     - [x] a. Map `clients` : `map[net.Conn]string` (clé = conn, valeur = nom).
+     - [x] b. `addClient(conn, name) bool` : sous verrou, parcourir les valeurs ; nom déjà pris → `false` ; sinon inscrire → `true`. Attention : déverrouiller sur les deux chemins (`defer mu.Unlock()`).
+     - [x] c. `handleClient` : retirer `addClient` du début (garder `defer removeClient`, `delete` d'une clé absente ne fait rien).
+     - [x] d. Constantes `OkConnected = "OK connected"`, `ErrNameInUse = "ERR 201 NAME_IN_USE"` (et renommer `OkConnect` → `OkHello`).
+     - [x] e. `case "CONNECT"` : vérifier `len(words) == 2`, appeler `addClient`, répondre OK/ERR, garder le nom dans une variable locale `name`.
+     - [x] f. Garde avant le switch : `name == "" && cmd != "CONNECT" && cmd != "QUIT"` → `ERR 203 NOT_CONNECTED`. 2e CONNECT → `ERR 204 ALREADY_CONNECTED` (`if name != ""` en 1er dans le case). `cmd := strings.ToUpper(words[0])` après le test de ligne vide.
+     - [x] g. `CHAT` : `EVT GLOBAL CHAT <name> <msg>` au lieu de l'adresse IP.
+     - [x] h. Tests `nc` : 2 joueurs, même nom → `ERR 201` ; CHAT avant CONNECT ; déconnexion puis reprise du nom.
+     - [x] i. README (Server, Architecture, Protocol Implementation : codes 202, 203, 204).
+     - [x] j. Longueur du nom 3 à 15 (`ERR 202 NAME_INVALID`, encore avec `len` = octets), choix maison à documenter. Piège : `len` compte des octets → `utf8.RuneCountInString`.
+   - ✅ Refactor dispatcher : `handleConnect(conn, words, name) string` (renvoie le nom, `return name` sur erreur) et `handleChat(conn, words, name)` dans `handler.go`. Notions : fonction qui renvoie une valeur vs non, `continue` → `return`, `[]string` vs `string`. Format `EVT GLOBAL CHAT <name> <msg>` (sans `:`). Idée en suspens : ranger les `handleX` dans `cmd/server/commands.go`.
+   - Sprintf / Fprintln / Println compris (brouillon / lettre au joueur / parler tout seul).
+4. 🔄 Chargement et validation du monde **JSON** (choix du binôme, au lieu de YAML : `encoding/json` est dans la bibliothèque standard, et le RFC répond déjà en JSON).
+   - `data/world.json` créé par le binôme (exemple minimal du sujet : 3 salles, à agrandir à 8 salles, 3 rôles PNJ, 4 objets, 2 quêtes). Syntaxe corrigée (`{ "world": {...} }`). Conseil : préfixer les ID (`loc.`, `item.`, `npc.`) comme dans le RFC.
+   - Décisions client GUI (à confirmer avec le binôme) : client natif en Go (Fyne) plutôt que web (le sujet impose TCP ; un client web demanderait une passerelle WebSocket = écart au RFC). Figma Make = maquette visuelle seulement. Images PNG possibles côté client (dossier `assets/` plus tard). Vérifier que Fyne compile sur les postes de l'école (libs GL/X11, pas de sudo).
+   - 🔄 `internal/world/world.go` (package world). Notions vues : struct Go vs C, étiquettes `json:"..."` (collées, sans espace), règle des types (texte → string, nombre → int, true → bool, {} → map ou struct, [] → slice), structs emboîtées, Room ne contient que des ID (références à valider), type au singulier / champ au pluriel, ordre des structs libre.
+     - [x] `Room` (Name, Description, Exits map[string]string, Items []string, Spawns []Spawn)
+     - [x] `Spawn` (NpcType, Count int)
+     - [x] `Item` (Name, Description, Obtainable bool)
+     - [x] `NPC` (Name, Description, Dialogue []string, Stat Stat `json:"stats"`)
+     - [x] `Stat` : stats de combat (HP de départ par type de PNJ ; les HP actuels seront stockés ailleurs, dans l'état du jeu).
+     - [x] `World` (Locations map[string]Room, Items map[string]Item, NPCs map[string]NPC). Notions : struct (clés fixes) vs map (clés libres = ID), étiquette mal recopiée = données vides **sans erreur**.
+     - [x] `WorldFile` (World `json:"world"`) : point d'entrée pour `json.Unmarshal`, jeté après chargement. Testé : tout le world.json est lu (3 salles, 1 objet, 2 PNJ, HP, sorties, obtainable).
+     - [x] `func Load(path string) (World, error)` : `os.ReadFile` + `json.Unmarshal` + `return file.World, nil`. Testé : vrai fichier = 3 salles ; JSON cassé, mauvais type et fichier absent = erreur. Notions : 2 valeurs de retour, `World{}`, `var` vs `:=` vs `=`, `&file`, affectation ≠ expression en Go (pas de `if err = f()`), une bibliothèque renvoie l'erreur sans log. `internal/main.go` supprimé (pas de `package main` dans internal).
+     - [ ] Appeler `Load` dans `main.go` au démarrage (chemin relatif au dossier de lancement).
+     - [ ] Validation des références (sorties → salle existante, items/spawns → ID existants).
+     - [ ] `gofmt -w internal/world/world.go`.
