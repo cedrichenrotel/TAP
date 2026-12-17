@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+	"strings"
 )
 
 func connect(w fyne.Window) fyne.CanvasObject {
@@ -12,6 +13,12 @@ func connect(w fyne.Window) fyne.CanvasObject {
  	login.SetPlaceHolder("Enter username...")
 	btn := widget.NewButton("Connect", func() {
 		fmt.Println(login.Text)
+		if len(login.Text) == 0 || strings.TrimSpace(login.Text) == "" {
+			fmt.Println("error with the login, may be empty")
+			return
+		} else {
+		server_request(login.Text)
+		}
 	})
 	form := container.NewVBox(login, btn)
 	sized := container.NewGridWrap(fyne.NewSize(250, form.MinSize().Height), form)
