@@ -74,9 +74,10 @@ internal/            logique partagée (monde, commandes, protocole)
      - [x] `Room` (Name, Description, Exits map[string]string, Items []string, Spawns []Spawn)
      - [x] `Spawn` (NpcType, Count int)
      - [x] `Item` (Name, Description, Obtainable bool)
-     - [ ] `NPC` : **à corriger demain** → la struct s'appelle `Ncps` (renommer `NPC`), le champ `Stats` a l'étiquette `json:"dialogue"` (doit être `json:"stats"`), et `Stats` n'existe pas encore (`undefined: Stats`, ne compile pas).
-     - [ ] `Stats` (HP int `json:"hp"`)
-     - [ ] `World` (Locations map[string]Room, Items map[string]Item, NPCs map[string]NPC) et `WorldFile` (World `json:"world"`)
+     - [x] `NPC` (Name, Description, Dialogue []string, Stat Stat `json:"stats"`)
+     - [x] `Stat` : stats de combat (HP de départ par type de PNJ ; les HP actuels seront stockés ailleurs, dans l'état du jeu).
+     - [x] `World` (Locations map[string]Room, Items map[string]Item, NPCs map[string]NPC). Notions : struct (clés fixes) vs map (clés libres = ID), étiquette mal recopiée = données vides **sans erreur**.
+     - [x] `WorldFile` (World `json:"world"`) : point d'entrée pour `json.Unmarshal`, jeté après chargement. Testé : tout le world.json est lu (3 salles, 1 objet, 2 PNJ, HP, sorties, obtainable).
      - [ ] `func Load(path string) (World, error)` : `os.ReadFile` + `json.Unmarshal` (notions nouvelles : 2 valeurs de retour, erreur).
      - [ ] Appeler `Load` dans `main.go` au démarrage (chemin relatif au dossier de lancement).
      - [ ] Validation des références (sorties → salle existante, items/spawns → ID existants).

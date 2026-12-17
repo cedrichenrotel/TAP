@@ -1,7 +1,8 @@
+// Package world décrit le contenu de data/world.json sous forme de structs Go.
 package world
 
-/*ce fichier permet de ranger data/world dans des structures */
-// structure destinee pour les salles(nom, description, sorties, objets, PNJ présents))
+// Room est une salle : nom, description, sorties, objets et PNJ présents.
+// Exits associe une direction à l'ID d'une salle (ex : "north" → "tavern").
 type Room struct {
 	Name        string            `json:"name"`
 	Description string            `json:"description"`
@@ -10,23 +11,41 @@ type Room struct {
 	Spawns      []Spawn           `json:"spawns"`
 }
 
-// structure destinee aux PNJ dans une salle (quel PNJ, combien)
+// Spawn indique quel type de PNJ apparaît dans une salle, et combien.
 type Spawn struct {
 	NpcType string `json:"npc_type"`
 	Count   int    `json:"count"`
 }
 
-// structure destinee a un objet (nom, description, ramassable ou non)
+// Item est un objet : nom, description, et s'il peut être ramassé.
 type Item struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	Obtainable  bool   `json:"obtainable"`
 }
 
-// structure destinee aux PNJ (nom, description, phrases de dialogue, stats)
-type Ncps struct{
-	Name        string `json:"name"`
-	Description string `json:"description"`
+// NPC est un type de PNJ : nom, description, répliques et stats de combat.
+type NPC struct {
+	Name        string   `json:"name"`
+	Description string   `json:"description"`
 	Dialogue    []string `json:"dialogue"`
-	Stats       Stats `json:"dialogue"`
+	Stat        Stat     `json:"stats"`
+}
+
+// Stat regroupe les caractéristiques de combat de départ d'un PNJ.
+type Stat struct {
+	HP int `json:"hp"`
+}
+
+// World regroupe tout le monde du jeu : salles, objets et PNJ, chacun rangé par ID.
+type World struct {
+	Locations map[string]Room `json:"locations"`
+	Items     map[string]Item `json:"items"`
+	NPCs      map[string]NPC  `json:"npcs"`
+}
+
+// WorldFile correspond au fichier JSON entier (clé racine "world").
+// Il ne sert qu'au chargement : on en extrait ensuite le World.
+type WorldFile struct {
+	World World `json:"world"`
 }
