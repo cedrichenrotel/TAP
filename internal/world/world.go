@@ -1,6 +1,8 @@
 // Package world décrit le contenu de data/world.json sous forme de structs Go.
 package world
 
+import "os"
+
 // Room est une salle : nom, description, sorties, objets et PNJ présents.
 // Exits associe une direction à l'ID d'une salle (ex : "north" → "tavern").
 type Room struct {
@@ -48,4 +50,17 @@ type World struct {
 // Il ne sert qu'au chargement : on en extrait ensuite le World.
 type WorldFile struct {
 	World World `json:"world"`
+}
+
+/* Load permet de convertir les datas du json en une variable de type World ou 
+retourne une erreur si la convertion echoue>
+la conversion ce fait en trois etape: 
+1- lire le fichier (.json)sur le disque dur -> os.ReadFile
+2- convertir le texte en variable -> json.Unmarshal (remplit WorldFile)*/
+func Load(path string) (World, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	return data
 }
