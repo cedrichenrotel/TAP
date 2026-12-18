@@ -4,7 +4,7 @@ import (
 	"fmt" // permet d'afficher du texte
 	"log" // permet gerer les erreurs
 	"net" // permet de gerer le reseau
-	"strings"
+	"strings" // permet manipuler des srings
 	"sync" // permetde gerer les thread
 	"time" // permet de gerer le temp
 )
