@@ -1,12 +1,12 @@
 package main
 
 import (
-	"fmt" // permet d'afficher du texte
-	"log" // permet gerer les erreurs
-	"net" // permet de gerer le reseau
+	"fmt"     // permet d'afficher du texte
+	"log"     // permet gerer les erreurs
+	"net"     // permet de gerer le reseau
 	"strings" // permet manipuler des srings
-	"sync" // permetde gerer les thread
-	"time" // permet de gerer le temp
+	"sync"    // permetde gerer les thread
+	"time"    // permet de gerer le temp
 )
 
 /*fichier contenanat l'annuaire des joueurs proteger par
