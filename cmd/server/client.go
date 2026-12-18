@@ -1,9 +1,12 @@
 package main
 
 import (
-	"fmt"  // permet d'afficher du texte
-	"net"  // permet de gerer le reseau
+	"fmt" // permet d'afficher du texte
+	"log" // permet gerer les erreurs
+	"net" // permet de gerer le reseau
+	"strings"
 	"sync" // permetde gerer les thread
+	"time" // permet de gerer le temp
 )
 
 /*fichier contenanat l'annuaire des joueurs proteger par
@@ -20,7 +23,7 @@ func addClient(conn net.Conn, name string) bool {
 	for _, playerName := range clients {
 
 		//si playerName est deja dans la liste return false
-		if playerName == name {
+		if strings.ToLower(playerName) == strings.ToLower(name) {
 			return false
 		}
 	}
@@ -41,7 +44,11 @@ func removeClient(conn net.Conn) {
 func broadcast(msg string) {
 	mu.Lock()
 	for player := range clients {
-		fmt.Fprintln(player, msg)
+		player.SetWriteDeadline(time.Now().Add(time.Second))
+		_, err := fmt.Fprintln(player, msg)
+		if err != nil {
+			log.Println("write error", clients[player], err)
+		}
 	}
 	mu.Unlock()
 }
