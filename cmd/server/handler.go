@@ -7,18 +7,26 @@ import (
 	"net"                           // permet de gerer le reseau
 	"project/TAP/internal/protocol" // import dossier protocol
 	"strings"                       // permet manipuler des srings
+	"unicode/utf8"                  // permet de gerer les octets
 )
 
-/* Fonction permet d'ecouter ce que tape le
+var notArgcommands = map[string]bool{
+	"LOOK":      true,
+	"QUIT":      true,
+	"WHO":       true,
+	"INVENTORY": true,
+	"STATUS":    true,
+	"QUESTS":    true,
+}
+
+/*
+Fonction permet d'ecouter ce que tape le
 client une fois connecter au port et de lui
 repondre.
 */
-
-func handlerClient(conn net.Conn) {
+func handleClient(conn net.Conn) {
 
 	defer conn.Close()
-
-	// Supprime la conn une fois fonction terminer
 	defer removeClient(conn)
 
 	// RemoteAddr: donne adresse du joueur
@@ -59,6 +67,11 @@ func handlerClient(conn net.Conn) {
 			fmt.Fprintln(conn, protocol.ErrNotConnected)
 			continue
 		}
+		//securise les commande qui na pas besoins d'argument
+		if notArgcommands[cmd] == true && len(words) > 1 {
+			fmt.Fprintln(conn, protocol.ErrInvalidCommand)
+			continue
+		}
 		switch cmd {
 		case "CONNECT":
 			name = handleConnect(conn, words, name)
@@ -93,7 +106,9 @@ func handleConnect(conn net.Conn, words []string, name string) string {
 		return name
 	}
 
-	if len(words[1]) < 3 || len(words[1]) > 15 {
+	// RuneCountInString permet de comter  le bon nombre caractere
+	nameLen := utf8.RuneCountInString(words[1])
+	if nameLen < 3 || nameLen > 15 {
 		fmt.Fprintln(conn, protocol.ErrNameInvalid)
 		return name
 	}
