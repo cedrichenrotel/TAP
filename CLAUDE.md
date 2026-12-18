@@ -70,7 +70,7 @@ internal/            logique partagée (monde, commandes, protocole)
    - 🔄 **Sécurisation handler** (liste de tâches, avant de reprendre l'étape 4) :
      - [x] a. Mots en trop : map globale `notArgcommands` (LOOK, QUIT, WHO, INVENTORY, STATUS, QUESTS) + garde avant le switch → `ERR 409 INVALID_COMMAND` (nouveau code maison, à mettre dans le README). Testé.
      - [x] b. Noms insensibles à la casse : `alice` = `Alice` (choix du binôme) → `strings.EqualFold` dans `addClient`, on garde le nom tel que tapé pour l'affichage. À documenter dans le README.
-     - [ ] c. `broadcast` : un joueur qui ne lit plus bloque tout le serveur (écriture sous verrou) → délai max d'écriture (`SetWriteDeadline`), notion nouvelle.
+     - [x] c. `broadcast` : un joueur qui ne lit plus bloque tout le serveur (écriture sous verrou) → délai max d'écriture (`SetWriteDeadline`), notion nouvelle.
      - [x] d. Longueur du nom en caractères (`utf8.RuneCountInString`) au lieu d'octets.
      - [ ] e. Anti-flood (plus tard, avec les logs JSON).
 4. 🔄 Chargement et validation du monde **JSON** (choix du binôme, au lieu de YAML : `encoding/json` est dans la bibliothèque standard, et le RFC répond déjà en JSON).
