@@ -80,5 +80,6 @@ internal/            logique partagée (monde, commandes, protocole)
      - [x] `WorldFile` (World `json:"world"`) : point d'entrée pour `json.Unmarshal`, jeté après chargement. Testé : tout le world.json est lu (3 salles, 1 objet, 2 PNJ, HP, sorties, obtainable).
      - [x] `func Load(path string) (World, error)` : `os.ReadFile` + `json.Unmarshal` + `return file.World, nil`. Testé : vrai fichier = 3 salles ; JSON cassé, mauvais type et fichier absent = erreur. Notions : 2 valeurs de retour, `World{}`, `var` vs `:=` vs `=`, `&file`, affectation ≠ expression en Go (pas de `if err = f()`), une bibliothèque renvoie l'erreur sans log. `internal/main.go` supprimé (pas de `package main` dans internal).
      - [ ] Appeler `Load` dans `main.go` au démarrage (chemin relatif au dossier de lancement).
+     - [ ] Remplir `data/world.json` avec le binôme : carte sur papier d'abord (8 salles, une boucle, une branche optionnelle, 3 rôles PNJ, 4 objets dont 2 récupérables), garder les ID `start`/`tavern`/`shop`. Les 2 quêtes demanderont une struct `Quest` + un champ dans `World`.
      - [ ] Validation des références (sorties → salle existante, items/spawns → ID existants).
      - [ ] `gofmt -w internal/world/world.go`.
