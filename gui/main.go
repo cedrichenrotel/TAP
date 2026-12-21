@@ -14,6 +14,7 @@ import (
 	// xwidget "fyne.io/x/fyne/widget"
 )
 
+
 // func first_connection(w fyne.Window) fyne.CanvasObject {
 // 	login := widget.NewEntry()
 //  	login.SetPlaceHolder("Enter username...")
@@ -27,6 +28,7 @@ import (
 
 func main() {
 	a := app.New()
+	a.Settings().SetTheme(&monTheme{})
 	w := a.NewWindow("2TAP")
 	w.Resize(fyne.NewSize(1500, 800))
 	w.SetContent(components())

@@ -3,6 +3,7 @@ package main
 import (
 	"fyne.io/fyne/v2"
 	// "fmt"
+	"image/color"
 	"strconv"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
@@ -27,6 +28,18 @@ import (
 // 	return container.NewCenter(sized)
 // }
 
+func framed(content fyne.CanvasObject) fyne.CanvasObject {
+	border := canvas.NewRectangle(color.Transparent)
+
+	// 2. le style du contour
+	border.StrokeColor = color.NRGBA{R: 60, G: 40, B: 20, A: 255}
+	border.StrokeWidth = 2
+	border.CornerRadius = 8
+
+	// 3. superposition : le rectangle AU FOND, le contenu avec une marge PAR-DESSUS
+	return container.NewStack(border, container.NewPadded(content))
+}
+
 func top_bar(login string, health int, loc string, players_num int) fyne.CanvasObject {
 	login_widget := widget.NewLabel(login)
 	health_widget := widget.NewLabel(strconv.Itoa(health))
@@ -34,7 +47,7 @@ func top_bar(login string, health int, loc string, players_num int) fyne.CanvasO
 	players_num_widget := widget.NewLabel(strconv.Itoa(players_num))
 
 
-	form := container.NewHBox(login_widget, health_widget, loc_widget, players_num_widget)
+	form := container.NewGridWithColumns(4, login_widget, health_widget, loc_widget, players_num_widget)
 	return form
 }
 
@@ -46,7 +59,7 @@ func mid_top(img *canvas.Image, inventory []string) fyne.CanvasObject {
 	for _, item := range inventory {
 		box.Add(widget.NewLabel(item))
 	}
-	mid_top_box := container.NewHSplit(img, box)
+	mid_top_box := container.NewHSplit(framed(img), framed(box))
 	mid_top_box.Offset = 0.6
 	return mid_top_box
 }
@@ -60,7 +73,7 @@ func mid_bottom(chats []string, logs []string) fyne.CanvasObject {
 	log_label := widget.NewLabel(log_text)
 	log_scroll := container.NewVScroll(log_label)
 
-	return container.NewHSplit(chat_scroll, log_scroll)
+	return container.NewHSplit(framed(chat_scroll), framed(log_scroll))
 }
 
 func bottom_bar() fyne.CanvasObject {
@@ -101,6 +114,6 @@ func components() fyne.CanvasObject {
 
 	bottom := bottom_bar()
 
-	content := container.NewBorder(top, bottom, nil, nil, mid)
+	content := container.NewBorder(framed(top), framed(bottom), nil, nil, mid)
 	return content
 }
