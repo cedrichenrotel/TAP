@@ -29,7 +29,7 @@ func main() {
 	a := app.New()
 	w := a.NewWindow("2TAP")
 	w.Resize(fyne.NewSize(1500, 800))
-	w.SetContent(connect(w))
+	w.SetContent(components())
 
 	// premiere connection : inscription avec nom est tout
 	// if len(first_connection) || strings.TrimSpace(first_connection) == ""

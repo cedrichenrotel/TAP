@@ -2,56 +2,105 @@ package main
 
 import (
 	"fyne.io/fyne/v2"
-	"fmt"
+	// "fmt"
+	"strconv"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+	"fyne.io/fyne/v2/canvas"
 	"strings"
 )
 
-func connect(w fyne.Window) fyne.CanvasObject {
-	login := widget.NewEntry()
- 	login.SetPlaceHolder("Enter username...")
-	btn := widget.NewButton("Connect", func() {
-		fmt.Println(login.Text)
-		if len(login.Text) == 0 || strings.TrimSpace(login.Text) == "" {
-			fmt.Println("error with the login, may be empty")
-			return
-		} else {
-		server_request(login.Text)
-		}
-	})
-	form := container.NewVBox(login, btn)
-	sized := container.NewGridWrap(fyne.NewSize(250, form.MinSize().Height), form)
-	return container.NewCenter(sized)
+// func connect(w fyne.Window) fyne.CanvasObject {
+// 	login := widget.NewEntry()
+//  	login.SetPlaceHolder("Enter username...")
+// 	btn := widget.NewButton("Connect", func() {
+// 		fmt.Println(login.Text)
+// 		if len(login.Text) == 0 || strings.TrimSpace(login.Text) == "" {
+// 			fmt.Println("error with the login, may be empty")
+// 			return
+// 		} else {
+// 		server_request(login.Text)
+// 		}
+// 	})
+// 	form := container.NewVBox(login, btn)
+// 	sized := container.NewGridWrap(fyne.NewSize(250, form.MinSize().Height), form)
+// 	return container.NewCenter(sized)
+// }
+
+func top_bar(login string, health int, loc string, players_num int) fyne.CanvasObject {
+	login_widget := widget.NewLabel(login)
+	health_widget := widget.NewLabel(strconv.Itoa(health))
+	loc_widget := widget.NewLabel(loc)
+	players_num_widget := widget.NewLabel(strconv.Itoa(players_num))
+
+
+	form := container.NewHBox(login_widget, health_widget, loc_widget, players_num_widget)
+	return form
 }
 
-// func top_bar()
-// {
-// // nom du joueur
-// // vie actuelle
-// // scene actuelle
-// // nombre de gens dans le serveur
-// }
+func mid_top(img *canvas.Image, inventory []string) fyne.CanvasObject {
+	img.FillMode = canvas.ImageFillCover
 
-// func mid_top_bar()
-// {
-// 	// image actuelle de la scene
-// 	// inventaire
-// }
+	box := container.NewVBox()
 
-// func mid_bottom_bar()
-// {
-// 	// chat
-// 	// server log
-// }
+	for _, item := range inventory {
+		box.Add(widget.NewLabel(item))
+	}
+	mid_top_box := container.NewHSplit(img, box)
+	mid_top_box.Offset = 0.6
+	return mid_top_box
+}
 
-// func bottom_bar():
-// {
-// 	// action bottom (look, move, take, drop, talk, attack, status, quest,
-// 	// quests, who, group, quit)
-// }
+func mid_bottom(chats []string, logs []string) fyne.CanvasObject {
+	chat_text := strings.Join(chats, "\n")
+	chat_label := widget.NewLabel(chat_text)
+	chat_scroll := container.NewVScroll(chat_label)
 
-// func components():
-// {
-// // rejoint le tout pour creer l'image 
-// }
+	log_text := strings.Join(logs, "\n")
+	log_label := widget.NewLabel(log_text)
+	log_scroll := container.NewVScroll(log_label)
+
+	return container.NewHSplit(chat_scroll, log_scroll)
+}
+
+func bottom_bar() fyne.CanvasObject {
+
+	look_btn := widget.NewButton("look", look)
+	move_btn := widget.NewButton("move", move)
+	take_btn := widget.NewButton("take", take)
+	drop_btn := widget.NewButton("drop", drop)
+	talk_btn := widget.NewButton("talk", talk)
+	attack_btn := widget.NewButton("attack", attack)
+	status_btn := widget.NewButton("status", status)
+	quest_btn := widget.NewButton("quest", quest)
+	quests_btn := widget.NewButton("quests", quests)
+	who_btn := widget.NewButton("who", who)
+	group_btn := widget.NewButton("group", group)
+	quit_btn := widget.NewButton("quit", quit)
+
+	action := container.NewGridWithColumns(12 ,look_btn, move_btn, take_btn, drop_btn,
+										   talk_btn, attack_btn, status_btn,
+										   quest_btn, quests_btn, who_btn, group_btn,
+										   quit_btn)
+	return action
+}
+
+func components() fyne.CanvasObject {
+	// donnee exemple plus tard sera prix par les donnee serveur
+	top := top_bar("mat", 100, "foret", 4)
+	chats := []string{"hello michel", "hi bro"}
+	logs := []string{"PUSH", "LOOK", "OK SERVER"}
+	img :=  canvas.NewImageFromFile("test3.jpg")
+	inventory := []string{"sword", "key", "socket"}
+
+	mid_top_components := mid_top(img, inventory)
+	mid_bottom_components := mid_bottom(chats, logs)
+
+	mid := container.NewVSplit(mid_top_components, mid_bottom_components)
+	mid.Offset = 0.7 
+
+	bottom := bottom_bar()
+
+	content := container.NewBorder(top, bottom, nil, nil, mid)
+	return content
+}
