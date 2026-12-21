@@ -67,6 +67,12 @@ internal/            logique partagée (monde, commandes, protocole)
      - [x] j. Longueur du nom 3 à 15 (`ERR 202 NAME_INVALID`, encore avec `len` = octets), choix maison à documenter. Piège : `len` compte des octets → `utf8.RuneCountInString`.
    - ✅ Refactor dispatcher : `handleConnect(conn, words, name) string` (renvoie le nom, `return name` sur erreur) et `handleChat(conn, words, name)` dans `handler.go`. Notions : fonction qui renvoie une valeur vs non, `continue` → `return`, `[]string` vs `string`. Format `EVT GLOBAL CHAT <name> <msg>` (sans `:`). Idée en suspens : ranger les `handleX` dans `cmd/server/commands.go`.
    - Sprintf / Fprintln / Println compris (brouillon / lettre au joueur / parler tout seul).
+   - 🔄 **Sécurisation handler** (liste de tâches, avant de reprendre l'étape 4) :
+     - [x] a. Mots en trop : map globale `notArgcommands` (LOOK, QUIT, WHO, INVENTORY, STATUS, QUESTS) + garde avant le switch → `ERR 409 INVALID_COMMAND` (nouveau code maison, à mettre dans le README). Testé.
+     - [x] b. Noms insensibles à la casse : `alice` = `Alice` (choix du binôme) → `strings.EqualFold` dans `addClient`, on garde le nom tel que tapé pour l'affichage. À documenter dans le README.
+     - [x] c. `broadcast` : un joueur qui ne lit plus bloque tout le serveur (écriture sous verrou) → délai max d'écriture (`SetWriteDeadline`), notion nouvelle.
+     - [x] d. Longueur du nom en caractères (`utf8.RuneCountInString`) au lieu d'octets.
+     - [ ] e. Anti-flood (plus tard, avec les logs JSON).
 4. 🔄 Chargement et validation du monde **JSON** (choix du binôme, au lieu de YAML : `encoding/json` est dans la bibliothèque standard, et le RFC répond déjà en JSON).
    - `data/world.json` créé par le binôme (exemple minimal du sujet : 3 salles, à agrandir à 8 salles, 3 rôles PNJ, 4 objets, 2 quêtes). Syntaxe corrigée (`{ "world": {...} }`). Conseil : préfixer les ID (`loc.`, `item.`, `npc.`) comme dans le RFC.
    - Décisions client GUI (à confirmer avec le binôme) : client natif en Go (Fyne) plutôt que web (le sujet impose TCP ; un client web demanderait une passerelle WebSocket = écart au RFC). Figma Make = maquette visuelle seulement. Images PNG possibles côté client (dossier `assets/` plus tard). Vérifier que Fyne compile sur les postes de l'école (libs GL/X11, pas de sudo).

@@ -1,0 +1,36 @@
+# Robot GitHub Actions : à chaque push ou pull request, il vérifie le code.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Récupérer le code du dépôt
+      - uses: actions/checkout@v4
+
+      # 2. Installer Go (version lue dans go.mod)
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      # 3. Vérifier le formatage (échoue si un fichier n'est pas passé par gofmt)
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l cmd internal)
+          if [ -n "$unformatted" ]; then
+            echo "Fichiers à formater avec gofmt -w :"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      # 4. Chercher les erreurs courantes
+      - name: go vet
+        run: go vet ./...
+
+      # 5. Lancer tous les tests, avec détection des accès concurrents
+      - name: go test
+        run: go test -race ./...
