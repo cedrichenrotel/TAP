@@ -3,6 +3,7 @@ package world
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 )
 
@@ -79,4 +80,19 @@ func Load(path string) (World, error) {
 		return World{}, err
 	}
 	return file.World, nil
+}
+
+/* Verifie qu'il n y a aucune erreur lors de la creation du monde*/
+func Validate(w World) error {
+	for id, room := range w.Locations {
+		for dir, dest := range room.Exits {
+			_, ok := w.Locations[dest]
+			fmt.Println(ok)
+			if !ok {
+				return fmt.Errorf("room %q: exit %q -> unknown room %q", id, dir, dest)
+
+			}
+		}
+	}
+	return nil
 }
