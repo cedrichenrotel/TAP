@@ -3,6 +3,7 @@ package main
 import (
 	"fyne.io/fyne/v2"
 	// "fmt"
+	// "image/color"
 	"strconv"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
@@ -10,21 +11,36 @@ import (
 	"strings"
 )
 
-// func connect(w fyne.Window) fyne.CanvasObject {
-// 	login := widget.NewEntry()
-//  	login.SetPlaceHolder("Enter username...")
-// 	btn := widget.NewButton("Connect", func() {
-// 		fmt.Println(login.Text)
-// 		if len(login.Text) == 0 || strings.TrimSpace(login.Text) == "" {
-// 			fmt.Println("error with the login, may be empty")
-// 			return
-// 		} else {
-// 		server_request(login.Text)
-// 		}
-// 	})
-// 	form := container.NewVBox(login, btn)
-// 	sized := container.NewGridWrap(fyne.NewSize(250, form.MinSize().Height), form)
-// 	return container.NewCenter(sized)
+func first_connection() fyne.CanvasObject {
+	login := widget.NewEntry()
+ 	login.SetPlaceHolder("Enter username...")
+	btn := widget.NewButton("Connect", func() {
+          connect(login.Text)
+  	})
+	// {
+	// 	fmt.Println(login.Text)
+	// 	if len(login.Text) == 0 || strings.TrimSpace(login.Text) == "" {
+	// 		fmt.Println("error with the login, may be empty")
+	// 		return
+	// 	} else {
+	// 	server_request(login.Text)
+	// 	}
+	// })
+	form := container.NewVBox(login, btn)
+	sized := container.NewGridWrap(fyne.NewSize(250, form.MinSize().Height), form)
+	return container.NewCenter(sized)
+}
+
+// func framed(content fyne.CanvasObject) fyne.CanvasObject {
+// 	border := canvas.NewRectangle(color.Transparent)
+
+// 	// 2. le style du contour
+// 	border.StrokeColor = color.NRGBA{R: 60, G: 40, B: 20, A: 255}
+// 	border.StrokeWidth = 2
+// 	border.CornerRadius = 8
+
+// 	// 3. superposition : le rectangle AU FOND, le contenu avec une marge PAR-DESSUS
+// 	return container.NewStack(border, container.NewPadded(content))
 // }
 
 func top_bar(login string, health int, loc string, players_num int) fyne.CanvasObject {
@@ -34,7 +50,7 @@ func top_bar(login string, health int, loc string, players_num int) fyne.CanvasO
 	players_num_widget := widget.NewLabel(strconv.Itoa(players_num))
 
 
-	form := container.NewHBox(login_widget, health_widget, loc_widget, players_num_widget)
+	form := container.NewGridWithColumns(4, login_widget, health_widget, loc_widget, players_num_widget)
 	return form
 }
 
