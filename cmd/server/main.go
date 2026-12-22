@@ -10,9 +10,9 @@ package main
 
 // import bibliotheque natif de go
 import (
-	"fmt" // permet d'afficher du texte
-	"log" // permet gerer les erreurs
-	"net" // permet de gerer le reseau
+	"fmt"                        // permet d'afficher du texte
+	"log"                        // permet gerer les erreurs
+	"net"                        // permet de gerer le reseau
 	"project/TAP/internal/world" // structure de world
 )
 
@@ -29,7 +29,7 @@ func main() {
 	}
 
 	listener, err := net.Listen("tcp", ":4242")
-	if err != nil{
+	if err != nil {
 		log.Fatal(err)
 	}
 	defer listener.Close()
@@ -40,6 +40,6 @@ func main() {
 			log.Println(err)
 			continue
 		}
-		go handlerClient(conn)
+		go handleClient(conn)
 	}
 }
