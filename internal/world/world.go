@@ -6,6 +6,17 @@ import (
 	"os"
 )
 
+// Player recupere les informations actuelle du joueur
+// a voir si deplacer ailleur dans un fichier speciale struct players
+type Player struct {
+	Login     string
+	Ip        string
+	Location  string
+	Inventory []string
+	Health    int
+	// QuestDone []string a voir plus tard comment on gere le systeme de quetes
+}
+
 // Room est une salle : nom, description, sorties, objets et PNJ présents.
 // Exits associe une direction à l'ID d'une salle (ex : "north" → "tavern").
 type Room struct {
@@ -47,6 +58,7 @@ type World struct {
 	Locations map[string]Room `json:"locations"`
 	Items     map[string]Item `json:"items"`
 	NPCs      map[string]NPC  `json:"npcs"`
+	Players   map[string]Player
 }
 
 // WorldFile correspond au fichier JSON entier (clé racine "world").

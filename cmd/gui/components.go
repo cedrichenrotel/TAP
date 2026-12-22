@@ -1,22 +1,40 @@
 package main
 
 import (
-	"fyne.io/fyne/v2"
+	"project/TAP/internal/transcripts"
 	"strconv"
+	"strings"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
-	"fyne.io/fyne/v2/canvas"
-	"strings"
 )
+
+var room_chat transcripts.ChatRoom
+var global_chat transcripts.ChatGlobal
+var group_chat transcripts.ChatGroup
+
+// donnee exemple/poubelle
+// plus tard sera les donnee
+// envoyer par le serveur
+var players = "mat"
+var health = 100
+var location = "forest"
+var players_count = 4
+var chats = []string{"hello michel", "hi bro"}
+var logs = []string{"PUSH", "LOOK", "OK SERVER"}
+var img = canvas.NewImageFromFile("test3.jpg")
+var inventory = []string{"sword", "key", "socket"}
 
 // affiche la premiere connexion et redirige vers une connection accepter ou non
 
 func first_connection() fyne.CanvasObject {
 	login := widget.NewEntry()
- 	login.SetPlaceHolder("Enter username...")
+	login.SetPlaceHolder("Enter username...")
 	btn := widget.NewButton("Connect", func() {
-          connect(login.Text)
-  	})
+		connect(login.Text)
+	})
 
 	form := container.NewVBox(login, btn)
 	sized := container.NewGridWrap(fyne.NewSize(250, form.MinSize().Height), form)
@@ -44,7 +62,6 @@ func top_bar(login string, health int, loc string, players_num int) fyne.CanvasO
 	health_widget := widget.NewLabel(strconv.Itoa(health))
 	loc_widget := widget.NewLabel(loc)
 	players_num_widget := widget.NewLabel(strconv.Itoa(players_num))
-
 
 	form := container.NewGridWithColumns(4, login_widget, health_widget, loc_widget, players_num_widget)
 	return form
@@ -96,40 +113,61 @@ func bottom_bar() fyne.CanvasObject {
 	group_btn := widget.NewButton("group", group)
 	quit_btn := widget.NewButton("quit", quit)
 
-	action := container.NewGridWithColumns(12 ,look_btn, move_btn, take_btn, drop_btn,
-										   talk_btn, attack_btn, status_btn,
-										   quest_btn, quests_btn, who_btn, group_btn,
-										   quit_btn)
+	action := container.NewGridWithColumns(12, look_btn, move_btn, take_btn, drop_btn,
+		talk_btn, attack_btn, status_btn,
+		quest_btn, quests_btn, who_btn, group_btn,
+		quit_btn)
 	return action
 }
 
-
 /*
-	Assemble tout les blocs/formats 
+	Assemble tout les blocs/formats
 	(top_bar, mid_top, mid_bottom, bottom_bar)
 	pour creer le visuel complet
 	de toute les parties dans le logiciel
 */
 
 func components() fyne.CanvasObject {
-	// donnee exemple/poubelle 
-	// plus tard sera les donnee 
-	// envoyer par le serveur
-	top := top_bar("mat", 100, "foret", 4)
-	chats := []string{"hello michel", "hi bro"}
-	logs := []string{"PUSH", "LOOK", "OK SERVER"}
-	img :=  canvas.NewImageFromFile("test3.jpg")
-	inventory := []string{"sword", "key", "socket"}
-	//
+	top := top_bar(players, health, location, players_count)
 
 	mid_top_components := mid_top(img, inventory)
 	mid_bottom_components := mid_bottom(chats, logs)
 
 	mid := container.NewVSplit(mid_top_components, mid_bottom_components)
-	mid.Offset = 0.7 
+	mid.Offset = 0.7
 
 	bottom := bottom_bar()
 
 	content := container.NewBorder(top, bottom, nil, nil, mid)
 	return content
+}
+
+// load de components au global
+func load_page() {
+	fyne.Do(func() {
+		win.SetContent(components())
+	})
+}
+
+// om bougera ca de place
+func NewMessage(from string, text string) transcripts.Message {
+	return transcripts.Message{
+		From: from,
+		Text: text,
+	}
+}
+
+func SaveAndShowMessage(channel string, msg string, from string) {
+	newMsg := NewMessage(from, msg)
+	switch {
+	case channel == "ROOM":
+		room_chat.Messages = append(room_chat.Messages, newMsg)
+		// continuner a afficher
+	case channel == "GROUP":
+		group_chat.Messages = append(global_chat.Messages, newMsg)
+		// continuner a afficher
+	case channel == "GLOBAL":
+		global_chat.Messages = append(global_chat.Messages, newMsg)
+		// continuner a afficher
+	}
 }

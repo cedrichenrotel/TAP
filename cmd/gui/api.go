@@ -1,11 +1,11 @@
 package main
 
 import (
- 	"project/TAP/internal/protocol"
-	"net"
+	"bufio"
 	"fmt"
- 	"bufio"
-	"fyne.io/fyne/v2"
+	"net"
+	"project/TAP/internal/protocol"
+	"strings"
 )
 
 var conn net.Conn
@@ -23,16 +23,29 @@ func readLoop() {
 	scanner := bufio.NewScanner(conn)
 	for scanner.Scan() {
 		fmt.Println("reçu:", scanner.Text())
-		if scanner.Text() == protocol.OkConnect{
-			fyne.Do(func() {
-				win.SetContent(components())
-			})
-		}
+		factoryChoice(scanner.Text())
+		// if scanner.Text() == protocol.OkConnect {
+		// 	fyne.Do(func() {
+		// 		win.SetContent(components())
+		// 	})
+		// }
 	}
 }
 
 // envoie une commande au serveur, utiliser par les boutons
 
 func send(cmd string) {
-    fmt.Fprintln(conn, cmd)
+	fmt.Fprintln(conn, cmd)
+}
+
+func factoryChoice(resp string) {
+	switch {
+	case resp == protocol.OkConnect:
+		load_page()
+	case strings.Split(resp, " ")[0] == "CHAT":
+		channel := strings.Split(resp, " ")[1]
+		from := strings.Split(resp, " ")[2]
+		msg := strings.Split(resp, " ")[3]
+		SaveAndShowMessage(channel, msg, from)
+	}
 }
