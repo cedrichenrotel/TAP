@@ -2,70 +2,155 @@
   "world": {
     "locations": {
       "start": {
-        "name": "Village Square",
-        "description": "A bustling square with cobblestone paths.",
+        "name": "Route dans les bois",
+        "description": "Tu te réveilles sur le bas-côté, la tête lourde. Ta voiture fume dans le fossé, le pare-brise en miettes. Au nord, la route s'enfonce dans une forêt sombre ; à l'est, une lueur de feu danse entre les arbres.",
         "exits": {
-          "north": "tavern",
-          "east": "shop"
+          "north": "foret",
+          "east": "camp_forains"
         },
+        "items": ["arme"]
+      },
+      "camp_forains": {
+        "name": "Camp des forains",
+        "description": "Une dizaine de roulottes entourent un grand feu. La guitare s'est tue à ton arrivée : les forains te dévisagent en silence, l'air méfiant. À l'ouest, la route te ramène à ta voiture.",
+        "exits": { "west": "start" },
         "spawns": [
           {
-            "npc_type": "guard",
+            "npc_type": "gitan",
             "count": 1
           }
         ]
       },
-      "tavern": {
-        "name": "The Prancing Pony",
-        "description": "A cozy tavern filled with warmth and laughter.",
-        "exits": {
-          "south": "start"
-        },
-        "items": ["ale"]
-      },
-      "shop": {
-        "name": "General Store",
-        "description": "Shelves lined with various goods and supplies.",
-        "exits": {
-          "west": "start"
-        },
+      "foret": {
+        "name": "Forêt",
+        "description": "La route s'enfonce entre des arbres noirs. Des gémissements montent des fourrés. À l'ouest, un trou béant s'ouvre dans la terre ; à l'est, de petites lanternes brillent entre les troncs ; au sud, la route ramène à ta voiture.",
+        "exits": { "west": "trou_noir", "east": "campement_gnome", "south": "start" },
         "spawns": [
           {
-            "npc_type": "merchant",
+            "npc_type": "zombie",
             "count": 1
           }
         ]
-      }
-    },
-    "items": {
-      "ale": {
-        "name": "Frothy Ale",
-        "description": "A refreshing drink that restores energy.",
-        "obtainable": true
+      },
+      "trou_noir": {
+        "name": "Trou noir",
+        "description": "Plus un bruit. Tu ne sens même plus la brise de la forêt sur ton visage. Tout n'est qu'obscurité, sauf deux lueurs : au nord, une maison éclairée ; au sud, un feu de camp. À l'est, tu retournes dans la forêt.",
+        "exits": { "east": "foret", "north": "cabane_bucheron", "south": "campement_gnome" }
+      },
+      "campement_gnome": {
+        "name": "Campement du gnome",
+        "description": "Une petite tente se dresse au milieu des arbres. Sur le feu, un morceau de viande grésille au bout d'une broche. Au nord s'ouvre l'entrée d'une grotte ; au sud, un sentier mène au trou noir ; à l'ouest, tu retournes dans la forêt.",
+        "exits": { "west": "foret", "north": "entree_grotte", "south": "trou_noir" }
+      },
+      "entree_grotte": {
+        "name": "Entrée de la grotte",
+        "description": "Une bouche de pierre humide s'ouvre dans la colline. Des gouttes tombent du plafond. Au nord, le tunnel s'enfonce dans le noir ; au sud, tu retournes au campement.",
+        "exits": { "south": "campement_gnome", "north": "taniere_ours" },
+        "spawns": [
+          {
+            "npc_type": "gnome",
+            "count": 1
+          }
+        ]
+      },
+      "taniere_ours": {
+        "name": "Tanière de l'ours à chaussette",
+        "description": "Au fond de la grotte, un feu brûle dans une cheminée taillée dans la roche. Du linge sèche devant les flammes. En face, un lit défait, sous une montagne de couvertures et de chaussettes géantes. Au sud, le tunnel ramène à l'entrée de la grotte.",
+        "exits": {
+          "south": "entree_grotte"
+        },
+        "spawns": [
+          {
+            "npc_type": "ours",
+            "count": 1
+          }
+        ]
+      },
+      "cabane_bucheron": {
+        "name": "cabane du bucheron",
+        "description": "Une cabane en rondins, éclairée par une lampe à pétrole posée sur la table. Une hache est plantée dans un billot, des bûches s'entassent contre le mur et une odeur de sciure flotte dans l'air. Le bûcheron n'est nulle part. Au sud, la porte s'ouvre sur l'obscurité du trou noir.",
+        "exits": {
+          "south": "trou_noir"
+        },
+        "items": [
+          "soins"
+        ]
       }
     },
     "npcs": {
-      "guard": {
-        "name": "Village Guard",
-        "description": "A stern-looking guard watching over the square.",
+      "ours": {
+        "name": "ours à chaussette",
+        "description": "Un ours énorme ronfle sous une pile de couvertures. Ses pattes dépassent du lit, chaussées de grosses chaussettes trouées. À chaque ronflement, les flammes de la cheminée vacillent.",
         "dialogue": [
-          "Stay safe, traveler.",
-          "The roads can be dangerous."
+          "Rrrrrr... Zzzzz...",
+          "Mmmh... qui a pris mes chaussettes... Zzzz..."
+        ],
+        "stats": {
+          "hp": 50
+        },
+        "items": [
+          "chaussette"
+        ]
+      },
+      "gitan": {
+        "name": "roi des gitans",
+        "description": "Un homme massif se lève lentement de sa chaise. Il a le teint cireux et des cheveux filasse noir charbon laissant deviner un debut de calvicie, brosser en arrière. Son justaucorps blanc, trop court, laisse dépasser une large bedaine. À chaque doigt brille une grosse bague en or, et d'épaisses chaînes du même métal entourent son cou de taureau.",
+        "dialogue": [
+          "Ho mon copain, tu veux quoi?!!",
+          "Tu veux quoi copain?"
         ],
         "stats": {
           "hp": 20
         }
       },
-      "merchant": {
-        "name": "Shop Keeper",
-        "description": "A friendly merchant eager to trade.",
+      "gnome": {
+        "name": "Guimly",
+        "description": "Un petit homme te barre la route, pas plus haut que ta hanche. Sa barbe blanche descend jusqu'au sol et traîne dans la poussière. Un grand bonnet pointu, couleur terre, lui tombe sur les yeux ; il doit relever la tête pour te regarder. Au milieu de son visage trône un nez rond et bosselé, comme une grosse pomme de terre.Armee d'une pioche il te bloc le passage",
         "dialogue": [
-          "Welcome to my shop!",
-          "What can I get for you today?"
+          "Halte qui va là !!!",
+          "La grotte est condanmer, un monstre y vie."
         ],
         "stats": {
           "hp": 15
         }
+      },
+      "zombie": {
+        "name": "zombie",
+        "description": "Une silhouette titube entre les arbres. Sa peau grise pend en lambeaux et l'un de ses bras ne tient plus que par un fil. Ses yeux laiteux se fixent sur toi, et une odeur de viande pourrie te prend à la gorge. Il te barre la route en grognant.",
+        "dialogue": [
+          "Grrraaaah...",
+          "Viaaande... fraîîîche..."
+        ],
+        "stats": {
+          "hp": 30
+        },
+        "items": [
+          "ticket"
+        ]
+      }
+    },
+    "items": {
+      "soins": {
+        "name": "Trousse de secours",
+        "description": "Une boîte en métal cabossée, marquée d'une croix rouge. Dedans : des bandages, un flacon d'alcool et quelques pansements. De quoi te remettre d'aplomb.",
+        "obtainable": true,
+        "heal": 30
+      },
+      "arme": {
+        "name": "Tronconneuse",
+        "description": "Une vieille tronçonneuse orange, couverte d'huile et de sciure. La chaîne est un peu rouillée, mais le réservoir clapote encore. Un coup sec sur le lanceur, et elle rugira.",
+        "obtainable": true,
+        "damage": 15
+      },
+      "chaussette": {
+        "name": "chaussette",
+        "description": "Une paire de chaussettes géantes en laine rayée rouge et verte, trouées au talon. Elles sentent fort le fauve, mais elles sont encore tièdes.",
+        "obtainable": false
+      },
+      "ticket": {
+        "name": "ticket gagnant",
+        "description": "Un ticket à gratter froissé, encore couvert de poussière argentée. Trois trèfles dorés alignés au milieu : c'est le gros lot ! Rien d'étonnant à ce qu'un gnome rêve de mettre la main dessus.",
+        "obtainable": false
       }
     }
   }

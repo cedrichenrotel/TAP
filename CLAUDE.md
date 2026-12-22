@@ -80,6 +80,55 @@ internal/            logique partagée (monde, commandes, protocole)
      - [x] `WorldFile` (World `json:"world"`) : point d'entrée pour `json.Unmarshal`, jeté après chargement. Testé : tout le world.json est lu (3 salles, 1 objet, 2 PNJ, HP, sorties, obtainable).
      - [x] `func Load(path string) (World, error)` : `os.ReadFile` + `json.Unmarshal` + `return file.World, nil`. Testé : vrai fichier = 3 salles ; JSON cassé, mauvais type et fichier absent = erreur. Notions : 2 valeurs de retour, `World{}`, `var` vs `:=` vs `=`, `&file`, affectation ≠ expression en Go (pas de `if err = f()`), une bibliothèque renvoie l'erreur sans log. `internal/main.go` supprimé (pas de `package main` dans internal).
      - [ ] Appeler `Load` dans `main.go` au démarrage (chemin relatif au dossier de lancement).
-     - [ ] Remplir `data/world.json` avec le binôme : carte sur papier d'abord (8 salles, une boucle, une branche optionnelle, 3 rôles PNJ, 4 objets dont 2 récupérables), garder les ID `start`/`tavern`/`shop`. Les 2 quêtes demanderont une struct `Quest` + un champ dans `World`.
+     - 🔄 Remplir `data/world.json` (voir « Le monde » ci-dessous). Plan des salles **figé** (ne plus le modifier sans accord). L'utilisateur écrit lui-même les fiches PNJ (gitan, gnome faits ; zombie en cours, copie du gnome à remplacer).
+     - [ ] Struct `Quest` + champ `Quests` dans `World` (les 2 quêtes ne sont pas encore dans le JSON).
      - [ ] Validation des références (sorties → salle existante, items/spawns → ID existants).
      - [ ] `gofmt -w internal/world/world.go`.
+   - ⚠️ La branche `CH_18/12_Creation_du_monde_partie_1` a été créée depuis `main` **sans** les corrections du handler (409, casse des noms, accents, `SetWriteDeadline`, `handler_test.go`, workflow CI) qui sont sur `CH_18/12_resolution_probleme_cmd/server/andler.go` (commit `4c08341`). À fusionner (PR vers `main`), fusion testée sans conflit. Sécurisation handler : a, b, c, d faits ; reste e (anti-flood, avec les logs JSON). README à compléter : code 409, noms insensibles à la casse, longueur en caractères.
+
+## Le monde : « La nuit de l'ours à chaussette »
+
+### Règles retenues
+- **Description d'une salle = décor fixe** (présent, « tu », annonce les sorties). Ce qui peut changer (PNJ qu'on tue, objet qu'on ramasse) a sa propre fiche dans `npcs` / `items` ; `LOOK` = décor + PNJ vivants + objets présents.
+- **ID** sans espaces (`strings.Fields` couperait `TAKE ours en peluche`). `npc_type` des `spawns` = clé exacte dans `npcs`. Le `name` n'est que l'affichage.
+- Une description par ligne (pas de retour à la ligne dans une chaîne JSON). Pas de `"none"` : omettre `spawns`/`items` si vide.
+- Blocage d'un passage par un ennemi = **règle à coder dans `MOVE`**, pas du texte.
+
+### Plan (nord en haut, est à droite) — 8 salles, boucle forêt → trou noir → campement → forêt
+```
+ [cabane_bucheron]                    [taniere_ours] 🐻 ours
+        │                                    │
+        │                             [entree_grotte] 🧙 gnome
+        │                                    │
+ [trou_noir] ◄─est/ouest─► [foret] 🧟 ◄─est/ouest─► [campement_du_gnome]
+        │ sud                  │ sud                     │ sud
+        └──────────── chemin direct (ne passe pas par la forêt) ──┘
+                               │
+                           [start] 🚗 ◄─est/ouest─► [camp_forains] 👑 gitan
+```
+`start` n'a que 2 sorties : nord (forêt), est (camp_forains).
+
+### Histoire (version choisie par l'utilisateur, 21/12)
+But du joueur : **sortir de la forêt**. Le roi des gitans connaît le chemin, mais exige un paiement.
+1. `start` (la route, la voiture) : réveil après un accident. La **tronçonneuse** est cachée ici.
+2. `camp_forains` (camp des gitans) : le **roi des gitans** accepte d'aider le joueur à une condition : lui rapporter les **chaussettes de l'ours à chaussette**. → **Quête 1** (rapporter un objet, donneur : roi).
+3. `foret` : le **zombie** barre la route vers l'ouest et l'est. Il ne peut être tué **qu'avec la tronçonneuse**. Mort du joueur → respawn à `start` avec moins de HP.
+4. `cabane_bucheron` (optionnelle, par le trou noir) : **trousse de secours** cachée, rend des HP.
+5. `entree_grotte` : **Guimly le gnome** bloque l'entrée de la grotte. Droit de passage : un **ticket gagnant**. → **Quête 2** (rapporter un objet, donneur : gnome).
+6. Le joueur trouve le **ticket gagnant** (salle à décider), le donne au gnome, qui le laisse passer.
+7. `taniere_ours` : le joueur récupère les **chaussettes**.
+8. Retour au camp : il les donne au roi → quête 1 terminée → le roi le guide hors de la forêt (fin).
+
+### Contenu
+- **PNJ (3 rôles)** : `zombie` = ennemi ; `gitan` (roi) et `gnome` (Guimly) = donneurs de quête ; `ours` = dialogue (ou ennemi optionnel, à décider). Supprimer `merchant`, `guard`, le gik.
+- **Objets (4, tous ramassables)** : `tronconneuse` (start), `trousse_secours` (cabane_bucheron), `ticket_gagnant` (salle à décider), `chaussettes` (taniere_ours). Objets fixes possibles en décor (`voiture`, `cheminee`), non obligatoires. Supprimer `ale`.
+- **Règles à coder plus tard** : `ATTACK zombie` exige la tronçonneuse dans l'inventaire ; `MOVE` vers la grotte refusé tant que le gnome n'a pas reçu le ticket ; zombie vivant → `MOVE` ouest/est refusé depuis la forêt ; trousse → rend des HP. À documenter dans le README (« Quest System », « Combat System »).
+- **Quêtes dans le JSON** : struct `Quest` à créer (ID, donneur, description, objet demandé, récompense).
+
+### Décisions en suspens
+- Salle du **ticket gagnant** (suggestion : `trou_noir` ou `campement_du_gnome`, donc après le zombie ; ou `camp_forains`/`start`, accessible dès le début).
+- Le zombie bloque-t-il **ouest + est**, ou seulement l'est (alors bloquer aussi le chemin sud trou_noir ↔ campement) ?
+- L'ours : PNJ de dialogue (il dort, on prend les chaussettes) ou ennemi à combattre ?
+- ID du roi : `gitan` dans `npcs` mais `"npc_type": "forain"` dans `camp_forains` → harmoniser.
+- À appliquer dans le JSON (sans écraser les fiches écrites par l'utilisateur : gitan, gnome) : `maison_gik` → `cabane_bucheron`, objets ci-dessus, retirer `merchant`/`guard`/`ale`, fiches zombie (actuellement copie du gnome) et ours.
+- L'histoire utilise un terme qui vise une population réelle (« gitans ») ; Claude a proposé « forains », le binôme garde « gitan » pour l'instant.
