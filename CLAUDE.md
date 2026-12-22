@@ -85,11 +85,11 @@ internal/            logique partagée (monde, commandes, protocole)
      - [x] `World` (Locations map[string]Room, Items map[string]Item, NPCs map[string]NPC). Notions : struct (clés fixes) vs map (clés libres = ID), étiquette mal recopiée = données vides **sans erreur**.
      - [x] `WorldFile` (World `json:"world"`) : point d'entrée pour `json.Unmarshal`, jeté après chargement. Testé : tout le world.json est lu (3 salles, 1 objet, 2 PNJ, HP, sorties, obtainable).
      - [x] `func Load(path string) (World, error)` : `os.ReadFile` + `json.Unmarshal` + `return file.World, nil`. Testé : vrai fichier = 3 salles ; JSON cassé, mauvais type et fichier absent = erreur. Notions : 2 valeurs de retour, `World{}`, `var` vs `:=` vs `=`, `&file`, affectation ≠ expression en Go (pas de `if err = f()`), une bibliothèque renvoie l'erreur sans log. `internal/main.go` supprimé (pas de `package main` dans internal).
-     - [ ] Appeler `Load` dans `main.go` au démarrage (chemin relatif au dossier de lancement).
+     - [x] Appeler `Load` dans `main.go` au démarrage (avant `net.Listen`, `log.Fatal` si erreur).
      - 🔄 Remplir `data/world.json` (voir « Le monde » ci-dessous). Plan des salles **figé** (ne plus le modifier sans accord). L'utilisateur écrit lui-même les fiches PNJ (gitan, gnome faits ; zombie en cours, copie du gnome à remplacer).
      - [ ] Struct `Quest` + champ `Quests` dans `World` (les 2 quêtes ne sont pas encore dans le JSON).
-     - [ ] Validation des références (sorties → salle existante, items/spawns → ID existants).
-     - [ ] `gofmt -w internal/world/world.go`.
+     - [x] `Validate(w World) error` : sorties, spawns (+ `count >= 1`), objets de salle, objets portés par les PNJ (boucle `w.NPCs` hors boucle des salles). Appelée dans `main.go` avec `log.Fatal`. Notions : `range` sur map (clé, valeur) vs slice (position, valeur), `_, ok := m[k]`, `fmt.Errorf` + `%q`/`%d`, boucles imbriquées. Tests : `internal/world/world_test.go` (12 tests, style handler_test). Reste : retirer `fmt.Println(item)` et les 3 `pending`.
+     - [x] `gofmt -w internal/world/world.go`.
    - ⚠️ La branche `CH_18/12_Creation_du_monde_partie_1` a été créée depuis `main` **sans** les corrections du handler (409, casse des noms, accents, `SetWriteDeadline`, `handler_test.go`, workflow CI) qui sont sur `CH_18/12_resolution_probleme_cmd/server/andler.go` (commit `4c08341`). À fusionner (PR vers `main`), fusion testée sans conflit. Sécurisation handler : a, b, c, d faits ; reste e (anti-flood, avec les logs JSON). README à compléter : code 409, noms insensibles à la casse, longueur en caractères.
 
 ## Le monde : « La nuit de l'ours à chaussette »

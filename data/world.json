@@ -49,7 +49,7 @@
         "spawns": [
           {
             "npc_type": "gnome",
-            "count": 1
+            "count": 3
           }
         ]
       },
