@@ -2,8 +2,6 @@ package main
 
 import (
 	"fyne.io/fyne/v2"
-	// "fmt"
-	// "image/color"
 	"strconv"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
@@ -11,25 +9,21 @@ import (
 	"strings"
 )
 
+// affiche la premiere connexion et redirige vers une connection accepter ou non
+
 func first_connection() fyne.CanvasObject {
 	login := widget.NewEntry()
  	login.SetPlaceHolder("Enter username...")
 	btn := widget.NewButton("Connect", func() {
           connect(login.Text)
   	})
-	// {
-	// 	fmt.Println(login.Text)
-	// 	if len(login.Text) == 0 || strings.TrimSpace(login.Text) == "" {
-	// 		fmt.Println("error with the login, may be empty")
-	// 		return
-	// 	} else {
-	// 	server_request(login.Text)
-	// 	}
-	// })
+
 	form := container.NewVBox(login, btn)
 	sized := container.NewGridWrap(fyne.NewSize(250, form.MinSize().Height), form)
 	return container.NewCenter(sized)
 }
+
+// fonctions qui creer un contour marron au zone demander  (a voir si on garde/ en cours de reflexion)
 
 // func framed(content fyne.CanvasObject) fyne.CanvasObject {
 // 	border := canvas.NewRectangle(color.Transparent)
@@ -43,6 +37,8 @@ func first_connection() fyne.CanvasObject {
 // 	return container.NewStack(border, container.NewPadded(content))
 // }
 
+// affiche le login, la vie, la localisation actuelle et le nombre de joueur actuelle
+
 func top_bar(login string, health int, loc string, players_num int) fyne.CanvasObject {
 	login_widget := widget.NewLabel(login)
 	health_widget := widget.NewLabel(strconv.Itoa(health))
@@ -53,6 +49,8 @@ func top_bar(login string, health int, loc string, players_num int) fyne.CanvasO
 	form := container.NewGridWithColumns(4, login_widget, health_widget, loc_widget, players_num_widget)
 	return form
 }
+
+// affiche l'image actuelle et l'inventaire
 
 func mid_top(img *canvas.Image, inventory []string) fyne.CanvasObject {
 	img.FillMode = canvas.ImageFillCover
@@ -67,6 +65,8 @@ func mid_top(img *canvas.Image, inventory []string) fyne.CanvasObject {
 	return mid_top_box
 }
 
+// affiche le chat et les logss
+
 func mid_bottom(chats []string, logs []string) fyne.CanvasObject {
 	chat_text := strings.Join(chats, "\n")
 	chat_label := widget.NewLabel(chat_text)
@@ -78,6 +78,8 @@ func mid_bottom(chats []string, logs []string) fyne.CanvasObject {
 
 	return container.NewHSplit(chat_scroll, log_scroll)
 }
+
+// affiche les boutons d'actions lies a leurs fonction
 
 func bottom_bar() fyne.CanvasObject {
 
@@ -101,13 +103,24 @@ func bottom_bar() fyne.CanvasObject {
 	return action
 }
 
+
+/*
+	Assemble tout les blocs/formats 
+	(top_bar, mid_top, mid_bottom, bottom_bar)
+	pour creer le visuel complet
+	de toute les parties dans le logiciel
+*/
+
 func components() fyne.CanvasObject {
-	// donnee exemple plus tard sera prix par les donnee serveur
+	// donnee exemple/poubelle 
+	// plus tard sera les donnee 
+	// envoyer par le serveur
 	top := top_bar("mat", 100, "foret", 4)
 	chats := []string{"hello michel", "hi bro"}
 	logs := []string{"PUSH", "LOOK", "OK SERVER"}
 	img :=  canvas.NewImageFromFile("test3.jpg")
 	inventory := []string{"sword", "key", "socket"}
+	//
 
 	mid_top_components := mid_top(img, inventory)
 	mid_bottom_components := mid_bottom(chats, logs)

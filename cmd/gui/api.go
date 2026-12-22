@@ -1,7 +1,6 @@
 package main
 
 import (
-// 	"log"
  	"project/TAP/internal/protocol"
 	"net"
 	"fmt"
@@ -17,6 +16,9 @@ func connectServer(addr string) error {
 	return err
 }
 
+// lira en go routine les reponse du serveur
+// si le protocol de connection a reussi on passe a la page suivante
+
 func readLoop() {
 	scanner := bufio.NewScanner(conn)
 	for scanner.Scan() {
@@ -28,6 +30,8 @@ func readLoop() {
 		}
 	}
 }
+
+// envoie une commande au serveur, utiliser par les boutons
 
 func send(cmd string) {
     fmt.Fprintln(conn, cmd)
