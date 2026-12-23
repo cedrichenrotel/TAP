@@ -16,14 +16,17 @@ import (
 	"project/TAP/internal/world" // structure de world
 )
 
+var gameWorld world.World 
+
 func main() {
+	var err error
 	// ajout data .json dans struct world
-	w, err := world.Load("data/world.json")
+	gameWorld, err = world.Load("data/world.json")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	err = world.Validate(w)
+	err = world.Validate(gameWorld)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -34,6 +37,7 @@ func main() {
 	}
 	defer listener.Close()
 	fmt.Println("port:", listener.Addr())
+
 	for {
 		conn, err := listener.Accept()
 		if err != nil {
