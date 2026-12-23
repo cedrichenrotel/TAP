@@ -9,10 +9,13 @@ import (
 	"time"    // permet de gerer le temp
 )
 
-/*fichier contenanat l'annuaire des joueurs proteger par
-des mutex */
+// structure permet de localiser chaque joueur dans le monde
+type Player struct {
+	Name string
+	Room string
+}
 
-var clients = make(map[net.Conn]string)
+var clients = make(map[net.Conn]Player)
 var mu sync.Mutex
 
 // ajout securiseejoueur dans le dict 'var clients'
@@ -20,14 +23,14 @@ func addClient(conn net.Conn, name string) bool {
 	mu.Lock()
 	defer mu.Unlock()
 	// Enrgitre dans le dict la conn du player
-	for _, playerName := range clients {
+	for _, player := range clients {
 
 		//si playerName est deja dans la liste return false
-		if strings.ToLower(playerName) == strings.ToLower(name) {
+		if strings.ToLower(player.Name) == strings.ToLower(name) {
 			return false
 		}
 	}
-	clients[conn] = name
+	clients[conn] = Player{Name: name, Room: "start"}
 	return true
 }
 
@@ -47,7 +50,7 @@ func broadcast(msg string) {
 		player.SetWriteDeadline(time.Now().Add(time.Second))
 		_, err := fmt.Fprintln(player, msg)
 		if err != nil {
-			log.Println("write error", clients[player], err)
+			log.Println("write error", clients[player].Name, err)
 		}
 	}
 	mu.Unlock()

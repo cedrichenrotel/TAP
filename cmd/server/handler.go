@@ -10,6 +10,22 @@ import (
 	"unicode/utf8"                  // permet de gerer les octets
 )
 
+// LookRespond stockera les reponses que le joueur recevra quand il tapera LOOK
+type LookResponse struct {
+	Room    LookRoom `json:"room"`
+	Players []string `json:"players"`
+	Items   []string `json:"items"`
+	NPCs    []string `json:"npcs"`
+}
+
+// LookRoom est la fiche de la salle envoyée au joueur.
+type LookRoom struct {
+	ID          string            `json:"id"`
+	Name        string            `json:"name"`
+	Description string            `json:"description"`
+	Exits       map[string]string `json:"exits"`
+}
+
 var notArgcommands = map[string]bool{
 	"LOOK":      true,
 	"QUIT":      true,
@@ -76,7 +92,7 @@ func handleClient(conn net.Conn) {
 		case "CONNECT":
 			name = handleConnect(conn, words, name)
 		case "LOOK":
-			fmt.Fprintln(conn, protocol.Ok)
+			handleLook(conn)
 		case "CHAT":
 			handleChat(conn, words, name)
 		case "QUIT":
@@ -136,4 +152,24 @@ func handleChat(conn net.Conn, words []string, name string) {
 	text := strings.Join(words[2:], " ")
 	msg := fmt.Sprintf("EVT GLOBAL CHAT %s %s", name, text)
 	broadcast(msg)
+}
+
+func handleLook(conn net.Conn) {
+	mu.Lock()
+	defer mu.Unlock()
+
+	// Slice de string pour stocker les noms des players qui sont dans la meme salle
+	players := []string{}
+	// Recupere la salle ou est le joueur dans la struct clients
+	room := clients[conn].Room
+	// Localise la salle ou est le joueur dans le monde
+	roomInfo := gameWorld.Locations[room]
+
+	for _, player := range clients {
+
+		if player.Room == room {
+			players = append(players, player.Name)
+		}
+	}
+	fmt.Fprintln(conn, roomInfo.Name, players)
 }

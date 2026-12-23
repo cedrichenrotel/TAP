@@ -2,7 +2,7 @@
   "world": {
     "locations": {
       "start": {
-        "name": "Route dans les bois",
+        "name": "lieu de l'accident",
         "description": "Tu te réveilles sur le bas-côté, la tête lourde. Ta voiture fume dans le fossé, le pare-brise en miettes. Au nord, la route s'enfonce dans une forêt sombre ; à l'est, une lueur de feu danse entre les arbres.",
         "exits": {
           "north": "foret",
