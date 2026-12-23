@@ -22,9 +22,12 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(len(w.Locations))
-	fmt.Println(len(w.Items))
-	fmt.Println(len(w.NPCs))
+
+	err = world.Validate(w)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	listener, err := net.Listen("tcp", ":4242")
 	if err != nil {
 		log.Fatal(err)

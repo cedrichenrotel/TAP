@@ -27,6 +27,8 @@ type Item struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	Obtainable  bool   `json:"obtainable"`
+	Damage      int    `json:"damage"`
+	Heal        int    `json:"heal"`
 }
 
 // NPC est un type de PNJ : nom, description, répliques et stats de combat.
@@ -34,6 +36,7 @@ type NPC struct {
 	Name        string   `json:"name"`
 	Description string   `json:"description"`
 	Dialogue    []string `json:"dialogue"`
+	Items       []string `json:"items"`
 	Stat        Stat     `json:"stats"`
 }
 

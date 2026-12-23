@@ -111,7 +111,64 @@ TODO
 
 ## World Design
 
-TODO
+The world is stored in `data/world.json` (JSON was chosen over YAML because
+`encoding/json` is part of Go's standard library). The in-game texts are written
+in French.
+
+**Story — the player's goal is to escape the forest.** After a car crash, the
+player asks the gypsy king for help. He agrees on one condition: bring him the
+socks of the sock bear (quest 1). To reach the bear's cave, the player must kill
+the zombie blocking the forest (only possible with the chainsaw), then pay the
+gnome Guimly a winning ticket to enter the cave (quest 2).
+
+### Map (north is up, east is right)
+
+```
+  ┌──────────────────────┐                    ┌──────────────────────┐
+  │  cabane_bucheron     │                    │  taniere_ours        │
+  │  (optional)          │                    │  🐻 sock bear        │
+  │  🎒 first-aid kit    │                    │  🎒 socks            │
+  └──────────┬───────────┘                    └──────────┬───────────┘
+             │ N/S                                       │ N/S
+             │                                ┌──────────┴───────────┐
+             │                                │  entree_grotte       │
+             │                                │  🧙 Guimly (gnome)   │
+             │                                │  ⛔ ticket required  │
+             │                                └──────────┬───────────┘
+             │                                           │ N/S
+  ┌──────────┴───────────┐  ┌──────────────┐  ┌──────────┴───────────┐
+  │  trou_noir           │◄►│  foret       │◄►│  campement_du_gnome  │
+  │                      │  │  🧟 zombie   │  │                      │
+  │                      │  │  ⛔ blocks   │  │                      │
+  └──────────┬───────────┘  └──────┬───────┘  └──────────┬───────────┘
+             │ S                   │ N/S                 │ S
+             │              ┌──────┴───────┐  ┌──────────────────────┐
+             │              │  start       │◄►│  camp_forains        │
+             │              │  🚗 spawn    │  │  👑 gypsy king       │
+             │              │  🎒 chainsaw │  │                      │
+             │              └──────────────┘  └──────────────────────┘
+             │                                           │
+             └───────────── direct path ─────────────────┘
+                 (links trou_noir and campement_du_gnome)
+```
+
+- **8 rooms**, with a **loop** (`foret` → `trou_noir` → direct path →
+  `campement_du_gnome` → `foret`) and **optional branches** (`camp_forains`,
+  `cabane_bucheron`).
+- **NPC roles**: enemy (zombie), quest-givers (gypsy king, Guimly the gnome),
+  dialogue (sock bear).
+- **Items** (all obtainable):
+
+| Item | Room | Purpose |
+|------|------|---------|
+| `tronconneuse` (chainsaw) | `start` | Required to kill the zombie |
+| `trousse_secours` (first-aid kit) | `cabane_bucheron` | Restores HP |
+| `ticket_gagnant` (winning ticket) | TBD | Pays the gnome to enter the cave |
+| `chaussettes` (socks) | `taniere_ours` | Brought back to the king (quest 1) |
+
+**Story order**: `start` (take the chainsaw) → `camp_forains` (quest 1) →
+`foret` (kill the zombie) → find the ticket → `entree_grotte` (quest 2) →
+`taniere_ours` (take the socks) → `camp_forains` (end).
 
 ## Server Logging
 
